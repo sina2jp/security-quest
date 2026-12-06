@@ -25,7 +25,7 @@ Open `index.html` (works from `file://` and offline after the first visit over h
   - `60-path`: v2's daily path (the core units, Today's plan and steps, warm-up, Review, missed questions, Done for today).
   - `30–35`: labs. Each lab is a toy site with a Break-it phase and a Fix-it phase.
   - `40-cases`: Case Files.
-  - `50-defense`, `51-ctf`, `52-watch`: the games.
+  - `50-defense`: Castle Defense (v2.1: one attacker at a time, pick the defense; crisp DOM sprites, fixed timestep; the old tower-defense version is in `archive/`). `51-ctf`, `52-watch`: games kept off his screens.
   - `70-home`: Home (three buttons) and the Rewards panel; the v1 screens stay below it.
   - `80-grownups`: the grown-ups corner (guide, mastery, Who's playing, look & sound, rewards, sync, progress & backup).
 - **Flags for the parts removed from his screens (the code is kept):**
@@ -69,6 +69,9 @@ Wallet 1.5.0 (tokens only) and sync 1.3.3, byte-identical, pinned in `vendor/MOD
 - `rules`: the UI rules on every screen and every lab screen at 1440 and 390; writes a table.
 - `preview`: boots under a nonce-only CSP in a sandboxed iframe.
 - `sw`: offline.
+- `defense`: Castle Defense: How to play, labels and names, right/wrong picks, gate-hit shake limits and reduced motion, integer pixels and fixed steps, goal and recap, Watch captions, no rewards in Watch.
+- `migrate-v2`: the live v2 storage carries over (`tests/fixtures/v2-storage.json`, recorded by `tools/make-v2-fixture.mjs`).
+- `tools/record-watch.mjs`: renders the Watch demo frame by frame into a VP9 WebM clip.
 - `reach`: Today, Review and Play are reachable from his Home; the dropped features are not (and direct navigation lands on Home).
 - `tests/archive/walk-v1.mjs`: the v1.1 walkthrough of dropped doors (archived).
 

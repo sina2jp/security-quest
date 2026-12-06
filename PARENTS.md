@@ -9,9 +9,10 @@ Security Quest teaches a 9–10-year-old how websites work, how they get broken 
   3. The next step of his current unit.
   4. A check, then "Done for today" with the tokens he earned today and "Next up" (the next app in today's family plan).
 - **Review:** memory checks that are due (1, 3 and 7 days after a unit is passed) and the questions he missed.
-- **Play:** Castle Defense. The defenses unlock as he learns the units.
+- **Play:** Castle Defense. Attacks from the units he has learned (phishing email, password guessing, fake download and more) march to the castle gate one at a time; he picks the defense that stops each one. Stop 10 attacks to win.
+  - A wrong pick gives a hint, never a penalty. A How to play card comes first.
   - Play time counts toward tokens only after that day's Today is done.
-  - The "Watch demo" mode never earns anything.
+  - The "Watch demo" mode shows the same game with captions and never earns anything.
 
 ## The 8 core units (Explorer level)
 Passwords & passkeys · Phishing & scams · Privacy · Safe downloads · How websites work · Account-takeover chains · AI tricks (prompt injection) · Updates & backups.

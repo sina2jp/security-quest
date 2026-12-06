@@ -5,7 +5,7 @@
   'use strict';
   var G = window;
   var SQ = (G.SQ = G.SQ || {});
-  SQ.version = '202612061008';
+  SQ.version = '202612062049';
   SQ.app = 'security';
   SQ.speed = 1; // tests raise this to speed up animations
 
@@ -641,6 +641,7 @@
   var SQ = window.SQ;
   var S = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"', F = 'fill="currentColor"';
   var I = {
+    bug: '<ellipse cx="12" cy="13.5" rx="5.5" ry="6.5" ' + F + '/><circle cx="12" cy="6.2" r="2.6" ' + F + '/><path ' + S + ' stroke-width="1.8" d="M6.5 11H3M6.5 15H3.5M17.5 11H21M17.5 15H20.5M10 4L8.5 2.5M14 4l1.5-1.5"/>',
     arrowr: '<path ' + S + ' stroke-width="2.4" d="M4.5 12h14M13.5 6.5L19 12l-5.5 5.5"/>',
     circle: '<circle cx="12" cy="12" r="7" ' + S + ' stroke-width="2.4"/>',
     dot: '<circle cx="12" cy="12" r="7" ' + F + '/>',
@@ -797,7 +798,7 @@
     '🔒': 'lock', '🏠': 'home', '🔁': 'loop', '↻': 'retry', '⏱': 'timer', '🎯': 'target', '👀': 'eye', '🤫': 'hush', '⭐': 'star', '★': 'star',
     '😕': 'sad', '🙂': 'ok', '😃': 'happy', '🎤': 'mic', '⌨': 'keyboard', '🥋': 'belt', '🧭': 'compass', '🤔': 'why', '🫱': 'handR', '🫲': 'handL',
     '⬆': 'up', '⬇': 'down', '↗': 'upright', '↘': 'downright', '🎵': 'note', '🎶': 'notes', '♪': 'note', '🗺': 'map', '🕷': 'spider', '🔔': 'bell',
-    '🔤': 'abc', '✨': 'sparkle', '🌲': 'pine', '🦉': 'owl', '💎': 'gem', '🔌': 'usb', '⏸': 'stop', '✏': 'pencil', '🎸': 'guitar', '🛒': 'cart', '⋯': 'dots', '←': 'back', '♩': 'note', '🪙': 'coin', '🛡': 'shield', '🏰': 'castle', '🔎': 'search', '🔍': 'search', '🚩': 'flag', '⚔': 'swords', '🔑': 'key', '🤖': 'robot', '✉': 'mail', '📂': 'folder', '→': 'arrowr', '○': 'circle', '●': 'dot', '▣': 'qr', '☆': 'starO', '♡': 'heartO', '⌫': 'back', '↶': 'retry', '📜': 'scroll', '📝': 'scroll', '📒': 'scroll', '📋': 'scroll', '📄': 'scroll', '📕': 'book', '📰': 'scroll', '📚': 'book', '📁': 'folder', '🗃': 'box', '🗄': 'box', '🧰': 'box', '📦': 'box', '💾': 'disk', '🕵': 'person', '👤': 'person', '🧑': 'person', '🧒': 'person', '👥': 'person', '🙅': 'hand', '🧙': 'wand', '🍼': 'person', '⏳': 'timer', '⏰': 'timer', '📅': 'calendar', '✋': 'hand', '⛔': 'noentry', '🚫': 'noentry', '🙈': 'eye2', '👁': 'eye2', '👂': 'ear', '📱': 'phone', '📲': 'phone', '📞': 'phone', '☎': 'phone', '📡': 'phone', '📶': 'phone', '🧹': 'broom', '🧽': 'sponge', '🔗': 'link', '⛓': 'link', '⚠': 'warn', '🚨': 'warn', '❗': 'warn', '❓': 'question', '❔': 'question', '🧪': 'flask', '🧮': 'flask', '📨': 'mail', '📬': 'mail', '📮': 'mail', '💬': 'chat', '🔏': 'lock', '🔐': 'lock', '🔓': 'unlock', '🎩': 'hat', '🌀': 'loop', '🔄': 'loop', '🌍': 'globe', '🌐': 'globe', '🎨': 'palette', '🔢': 'abc', '🔠': 'abc', '🔡': 'abc', '🧩': 'puzzle', '🦇': 'monster', '🐝': 'monster', '🐞': 'monster', '🪲': 'monster', '👻': 'monster', '👹': 'monster', '🍪': 'cookie', '🗑': 'trash', '⚡': 'bolt', '🗝': 'key', '🌳': 'tree', '🌿': 'leaf', '🌻': 'flower', '🩹': 'patch', '🔨': 'hammer', '🚪': 'door', '🏆': 'trophy', '❤': 'heart', '📌': 'pin', '📍': 'pin', '🛂': 'idcard', '🪪': 'idcard', '🚀': 'rocket', '📹': 'camera', '📺': 'tv', '📷': 'camera', '🎮': 'gamepad', '✂': 'scissors', '📣': 'megaphone', '📢': 'megaphone', '📈': 'chart', '📊': 'chart', '🏪': 'shop', '🏦': 'castle', '🏤': 'mail', '🎁': 'gift', '🤝': 'hand', '✅': 'check', '✖': 'xmark', '🎲': 'dice', '🌮': 'smile', '🐶': 'smile', '🧂': 'salt', '🗜': 'zip', '🔈': 'speakerlow', '💼': 'briefcase', '😀': 'smile', '😊': 'smile', '📏': 'ruler', '↕': 'down', '🐱': 'cat', '🏷': 'tag', '🪧': 'sign', '💰': 'money', '👉': 'point', '🪜': 'ladder', '🙏': 'pray', '👑': 'crown', '🐟': 'fish', '🪨': 'rock', '🗡': 'dagger', '🟢': 'ok', '🔮': 'gem', '🖥': 'tv', '🪝': 'hook', '⛩': 'gate', '🎭': 'person', '🧱': 'castle', '🏮': 'bulb', '☁': 'globe', '👀': 'eye',
+    '🔤': 'abc', '✨': 'sparkle', '🌲': 'pine', '🦉': 'owl', '💎': 'gem', '🔌': 'usb', '⏸': 'stop', '✏': 'pencil', '🎸': 'guitar', '🛒': 'cart', '⋯': 'dots', '←': 'back', '♩': 'note', '🪙': 'coin', '🛡': 'shield', '🏰': 'castle', '🔎': 'search', '🔍': 'search', '🚩': 'flag', '⚔': 'swords', '🔑': 'key', '🤖': 'robot', '✉': 'mail', '📧': 'mail', '📂': 'folder', '→': 'arrowr', '○': 'circle', '●': 'dot', '▣': 'qr', '☆': 'starO', '♡': 'heartO', '⌫': 'back', '↶': 'retry', '📜': 'scroll', '📝': 'scroll', '📒': 'scroll', '📋': 'scroll', '📄': 'scroll', '📕': 'book', '📰': 'scroll', '📚': 'book', '📁': 'folder', '🗃': 'box', '🗄': 'box', '🧰': 'box', '📦': 'box', '💾': 'disk', '🕵': 'person', '👤': 'person', '🧑': 'person', '🧒': 'person', '👥': 'person', '🙅': 'hand', '🧙': 'wand', '🍼': 'person', '⏳': 'timer', '⏰': 'timer', '📅': 'calendar', '✋': 'hand', '⛔': 'noentry', '🚫': 'noentry', '🙈': 'eye2', '👁': 'eye2', '👂': 'ear', '📱': 'phone', '📲': 'phone', '📞': 'phone', '☎': 'phone', '📡': 'phone', '📶': 'phone', '🧹': 'broom', '🧽': 'sponge', '🔗': 'link', '⛓': 'link', '⚠': 'warn', '🚨': 'warn', '❗': 'warn', '❓': 'question', '❔': 'question', '🧪': 'flask', '🧮': 'flask', '📨': 'mail', '📬': 'mail', '📮': 'mail', '💬': 'chat', '🔏': 'lock', '🔐': 'lock', '🔓': 'unlock', '🎩': 'hat', '🌀': 'loop', '🔄': 'loop', '🌍': 'globe', '🌐': 'globe', '🎨': 'palette', '🔢': 'abc', '🔠': 'abc', '🔡': 'abc', '🧩': 'puzzle', '🦇': 'monster', '🐝': 'monster', '🐞': 'bug', '🪲': 'monster', '👻': 'monster', '👹': 'monster', '🍪': 'cookie', '🗑': 'trash', '⚡': 'bolt', '🗝': 'key', '🌳': 'tree', '🌿': 'leaf', '🌻': 'flower', '🩹': 'patch', '🔨': 'hammer', '🚪': 'door', '🏆': 'trophy', '❤': 'heart', '📌': 'pin', '📍': 'pin', '🛂': 'idcard', '🪪': 'idcard', '🚀': 'rocket', '📹': 'camera', '📺': 'tv', '📷': 'camera', '🎮': 'gamepad', '✂': 'scissors', '📣': 'megaphone', '📢': 'megaphone', '📈': 'chart', '📊': 'chart', '🏪': 'shop', '🏦': 'castle', '🏤': 'mail', '🎁': 'gift', '🤝': 'hand', '✅': 'check', '✖': 'xmark', '🎲': 'dice', '🌮': 'smile', '🐶': 'smile', '🧂': 'salt', '🗜': 'zip', '🔈': 'speakerlow', '💼': 'briefcase', '😀': 'smile', '😊': 'smile', '📏': 'ruler', '↕': 'down', '🐱': 'cat', '🏷': 'tag', '🪧': 'sign', '💰': 'money', '👉': 'point', '🪜': 'ladder', '🙏': 'pray', '👑': 'crown', '🐟': 'fish', '🪨': 'rock', '🗡': 'dagger', '🟢': 'ok', '🔮': 'gem', '🖥': 'tv', '🪝': 'hook', '⛩': 'gate', '🎭': 'person', '🧱': 'castle', '🏮': 'bulb', '☁': 'globe', '👀': 'eye',
   };
   SQ.ICON_MAP = MAP;
   var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
@@ -3936,186 +3937,308 @@
 })();
 
 /* src/50-defense.js */
-/* Security Quest — Castle Defense: a tower-defense game. Attack monsters march to the castle gate; he places the matching
-   defenses (each counters certain attacks). Defenses unlock as he graduates units (two starters are always open).
-   Play (manual) / Watch demo (auto) toggle keeps the board; a demo-touched level never pays. */
+/* Security Quest — Castle Defense (v2.1): keep the castle's website safe.
+   One attacker at a time walks the road to the castle gate, with a big label and icon from the core units he is
+   learning. He picks the defense that stops it from three cards, named the way the lessons teach them.
+   - Right pick: the defense appears, "Blocked!", and a one-line why.
+   - Wrong pick: a gentle hint while the attacker pauses. After 2 misses the right card glows. No lives, no game over.
+   - Goal: stop 10 attacks (progress bar), then stars and a 3-line recap.
+   - Watch demo plays the same loop at reading pace with captions and earns nothing. Switching keeps the round.
+   Rendering: crisp DOM sprites (256 px art shown at up to 128 CSS px), labels as DOM text, integer pixel positions,
+   a fixed-timestep simulation driven by requestAnimationFrame (manual clock for tests and video), no bobbing. The only
+   shake is 2 px for 150 ms when an attack reaches the gate, and none with prefers-reduced-motion. */
 (function () {
   'use strict';
   var SQ = window.SQ, h = SQ.h, U = SQ.unitsApi;
-  var MON = {
-    keese: { art: 'm_keese_phish', w: 'm_keese', hp: 30, speed: 70, dmg: 1, fly: true, tip: 'Phishing: stops with 2FA, passkeys' },
-    slime: { art: 'm_slime_inject', w: 'm_slime', hp: 50, speed: 40, dmg: 1, tip: 'Injection: stops with validation walls (placeholders)' },
-    moblin: { art: 'm_moblin_brute', w: 'm_moblin', hp: 120, speed: 30, dmg: 2, tip: 'Brute force: stops with rate-limit gates, 2FA' },
-    ghost: { art: 'm_ghost_xss', w: 'm_ghost', hp: 45, speed: 50, dmg: 1, tip: 'XSS: stops with escaping charms' },
-    swarm: { art: 'm_swarm_ddos', w: 'm_swarm', hp: 14, speed: 85, dmg: 1, tip: 'DDoS: stops with rate-limit gates' },
-    beetle: { art: 'm_beetle_bug', w: 'm_beetle', hp: 90, speed: 32, dmg: 1, tip: 'Old bug: stops with patches' },
-    mask: { art: 'm_mask_mirror', w: 'm_mask', hp: 55, speed: 55, dmg: 1, fly: true, tip: 'Social tricks: stop with call-back bells, passkeys' },
-    wisp: { art: 'm_wisp_echo', w: 'm_wisp', hp: 45, speed: 60, dmg: 1, fly: true, tip: 'Prompt injection: stops with guard lanterns' },
-    mimic: { art: 'm_mimic_crate', w: 'm_mimic', hp: 100, speed: 30, dmg: 2, tip: 'Poisoned package: stops with seals, patches' },
-    curse: { art: 'm_curse_ransom', w: 'm_curse', hp: 110, speed: 28, dmg: 3, tip: 'Ransomware: backup crystals heal the castle' },
-    leech: { art: 'm_leech_session', w: 'Session Leech', hp: 40, speed: 65, dmg: 1, tip: 'Session theft: stops with passkeys, 2FA' },
-    imp: { art: 'm_imp_invoice', w: 'Invoice Imp', hp: 50, speed: 55, dmg: 1, tip: 'Invoice fraud: stops with call-back bells, email seals' },
-    qr: { art: 'm_qr_trap', w: 'QR Trap', hp: 60, speed: 45, dmg: 1, tip: 'QR phishing: stops with passkeys, email seals' },
+  var GOAL = 10, STEP = 1000 / 60;
+  var ATTACKS = [
+    { id: 'phish', noun: 'phishing email', label: 'Phishing email', plural: 'phishing emails', icon: '📧', art: 'm_keese_phish', unit: 'phishing', starter: true, def: 'sender', hint: 'Who really sent it? Look closely at the address.', why: 'The real sender\'s address shows the email is a fake.' },
+    { id: 'guess', noun: 'password guesser', label: 'Password guessing', plural: 'password guessers', icon: '🔑', art: 'm_moblin_brute', unit: 'passwords', starter: true, def: 'passkey', hint: 'A guessed password still needs a second key.', why: 'Passkeys can\'t be guessed, and a 2-step code stops a guessed password.' },
+    { id: 'download', noun: 'fake download', label: 'Fake download', plural: 'fake downloads', icon: '📦', art: 'm_mimic_crate', unit: 'gaming', def: 'store', hint: 'Where did that file come from?', why: 'Official stores check apps. "Free cheat" files hide traps.' },
+    { id: 'bug', noun: 'old-software bug', label: 'Old-software bug', plural: 'old-software bugs', icon: '🐞', art: 'm_beetle_bug', unit: 'updates', def: 'update', hint: 'Old software has holes. What fills them?', why: 'An update patches the hole the bug crawls through.' },
+    { id: 'chain', noun: 'account-takeover chain', label: 'Account-takeover chain', plural: 'account-takeover chains', icon: '⛓', art: 'm_leech_session', unit: 'social', def: 'recovery', hint: 'Break the first link: the account that resets the others.', why: 'With the recovery email locked, the chain breaks at the first link.' },
+    { id: 'prompt', noun: 'AI prompt trick', label: 'AI prompt trick', plural: 'AI prompt tricks', icon: '🤖', art: 'm_wisp_echo', unit: 'aihelpers', def: 'hidden', hint: 'Should a helper obey words hidden in a page?', why: 'Words hidden in a page are not orders from you.' },
+    { id: 'gems', noun: 'free gems scam', label: 'Free gems scam', plural: 'free gems scams', icon: '🎁', art: 'm_qr_trap', unit: 'privacy', def: 'codes', hint: 'What does the "free gems" page want from you?', why: 'Real games never ask for your code. Never share it.' },
+    { id: 'curse', noun: 'lock curse', label: 'Lock curse (ransomware)', plural: 'lock curses', icon: '🔒', art: 'm_curse_ransom', unit: 'keepsafe', def: 'backup', hint: 'How do you get locked files back without paying?', why: 'A backup the curse can\'t reach brings every file back.' },
+  ];
+  var DEFENSES = {
+    sender: { name: 'Check the sender', icon: '🔎', art: 'd_seal_dmarc', by: 'by checking the sender' },
+    passkey: { name: 'Passkey / 2-step code', icon: '🔑', art: 'd_passkey', by: 'with a passkey or 2-step code' },
+    store: { name: 'Official store only', icon: '🏪', art: 'd_seal_provenance', by: 'by using official stores only' },
+    update: { name: 'Update', icon: '🩹', art: 'd_patch_scroll', by: 'by updating' },
+    recovery: { name: 'Lock the recovery email', icon: '🔐', art: 'd_scroll_recovery', by: 'by locking the recovery email' },
+    hidden: { name: 'Don\'t follow hidden instructions', icon: '🚫', art: 'd_lantern_guard', by: 'by ignoring hidden instructions' },
+    codes: { name: 'Never share codes', icon: '🙅', art: 'd_bell_callback', by: 'by never sharing codes' },
+    backup: { name: 'Offline backup', icon: '💾', art: 'd_crystal_backup', by: 'with an offline backup' },
   };
-  // v2: the defenses unlock with the 8 core units he is learning (two starters are always open)
-  var TOW = [
-    { id: 'shield', art: 'd_shield_2fa', name: '2FA shield', cost: 40, range: 170, rate: 0.9, dmg: 10, hits: ['keese', 'moblin', 'leech'], unit: 'passwords', starter: true },
-    { id: 'gate', art: 'd_gate_rate', name: 'Rate-limit gate', cost: 40, range: 150, rate: 0.6, dmg: 7, hits: ['swarm', 'moblin'], unit: 'availability', starter: true, splash: 60 },
-    { id: 'passkey', art: 'd_passkey', name: 'Passkey crystal', cost: 55, range: 180, rate: 0.9, dmg: 12, hits: ['keese', 'mask', 'leech', 'qr'], unit: 'passwords' },
-    { id: 'dmarc', art: 'd_seal_dmarc', name: 'Email seals', cost: 45, range: 170, rate: 0.85, dmg: 12, hits: ['imp', 'qr', 'keese'], unit: 'phishing' },
-    { id: 'scroll', art: 'd_scroll_recovery', name: 'Privacy scroll', cost: 45, range: 170, rate: 0.85, dmg: 12, hits: ['mask', 'qr', 'imp'], unit: 'privacy' },
-    { id: 'seal', art: 'd_seal_provenance', name: 'Seal of trust', cost: 50, range: 160, rate: 0.9, dmg: 13, hits: ['mimic', 'beetle'], unit: 'gaming' },
-    { id: 'wall', art: 'd_wall_valid', name: 'Server-check wall', cost: 45, range: 150, rate: 0.8, dmg: 12, hits: ['leech', 'slime'], unit: 'web' },
-    { id: 'bell', art: 'd_bell_callback', name: 'Call-back bell', cost: 45, range: 170, rate: 0.85, dmg: 12, hits: ['mask', 'imp'], unit: 'social' },
-    { id: 'lantern', art: 'd_lantern_guard', name: 'Guard lantern', cost: 50, range: 170, rate: 0.85, dmg: 12, hits: ['wisp'], unit: 'aihelpers' },
-    { id: 'patch', art: 'd_patch_scroll', name: 'Patch scroll', cost: 50, range: 150, rate: 0.9, dmg: 14, hits: ['beetle', 'mimic'], unit: 'updates' },
-    { id: 'backup', art: 'd_crystal_backup', name: 'Backup crystal', cost: 60, range: 150, rate: 1.2, dmg: 10, hits: ['curse'], unit: 'keepsafe', heal: true },
-    { id: 'charm', art: 'd_charm_escape', name: 'Escaping charm', cost: 45, range: 160, rate: 0.8, dmg: 12, hits: ['ghost'], unit: 'xss', extended: true },
-  ];
-  var LEVELS = [
-    { name: 'The forest road', waves: [['keese', 6], ['swarm', 10], ['keese', 4, 'moblin', 2]] },
-    { name: 'Phish pond', waves: [['keese', 6, 'qr', 2], ['imp', 4, 'keese', 4], ['qr', 4, 'moblin', 2]] },
-    { name: 'Mask market', waves: [['mask', 5], ['leech', 6], ['mask', 4, 'leech', 4]] },
-    { name: 'Download dunes', waves: [['mimic', 3, 'beetle', 3], ['beetle', 5], ['mimic', 4, 'swarm', 8]] },
-    { name: 'Echo tower', waves: [['wisp', 6], ['wisp', 4, 'mask', 3], ['curse', 2, 'wisp', 4]] },
-    { name: 'The great siege', waves: [['wisp', 5, 'mask', 4, 'keese', 4], ['curse', 3, 'mimic', 3, 'leech', 4], ['moblin', 4, 'swarm', 14, 'imp', 4]] },
-    { name: 'Injection marsh', extended: true, waves: [['slime', 6], ['ghost', 6], ['slime', 4, 'ghost', 4]] },
-  ];
-  function extOpen() { return !!(SQ.path && SQ.path.extendedOpen()); }
-  function kidLevels() { return LEVELS.filter(function (l) { return !l.extended || extOpen(); }); }
-  function kidTowers() { return TOW.filter(function (t) { return !t.extended || extOpen(); }); }
-  var PATH = [[0, 456], [150, 456], [260, 430], [340, 330], [430, 262], [520, 255], [580, 320], [620, 430], [690, 560], [760, 600], [840, 560], [880, 460], [940, 340], [1030, 282], [1120, 286], [1200, 340], [1280, 420], [1380, 450], [1520, 456], [1600, 456]]; // follows the painted road
-  var PADS = [[200, 330], [200, 600], [420, 420], [560, 160], [740, 390], [640, 730], [860, 710], [860, 290], [1050, 430], [1160, 190], [1250, 580], [1420, 320]];
-  function unlocked(t) { if (t.starter || SQ.isGP()) return true; var u = U.get(t.unit); return !!(u && U.st(t.unit, 'explorer').graduated); }
-  function imgFor(stem) { var i = new Image(); i.src = SQ.art.newArt(stem, stem.charAt(0) === 'm' ? 128 : 128); return i; }
-  SQ.screens.defense = function (p) {
-    var LV = kidLevels(), lv = SQ.clamp(p.level || 0, 0, LV.length - 1);
-    var g = SQ.P.games.defense, cleared = g.cleared || (g.cleared = {});
-    var canvas = h('canvas.gamecanvas', { width: 1600, height: 900, 'aria-label': 'Castle Defense board' });
-    var ctx = canvas.getContext('2d');
-    var bg = new Image(); bg.src = SQ.isGrove() ? '' : (SQ.art.find('new/td_map_16x9', ['1600', '800']) || '');
-    var IMG = {}; Object.keys(MON).forEach(function (k) { IMG[k] = imgFor(MON[k].art); }); TOW.forEach(function (t) { IMG[t.id] = imgFor(t.art); });
-    var S = { hp: 10, mana: 120, wave: -1, spawnQ: [], mons: [], towers: [], shots: [], t: 0, running: false, paused: false, demo: false, demoUsed: false, over: false, selected: null, healed: false };
-    var status = h('div.gamestatus', '');
-    var modeBtns = { play: h('button.on', { onclick: function () { setDemo(false); } }, '🎮 Play'), demo: h('button', { onclick: function () { setDemo(true); } }, '👀 Watch demo') };
-    var bar = h('div.towerbar', { 'data-list': '1' }, kidTowers().map(function (t) {
-      var open = unlocked(t);
-      var b = h('button.towerbtn', { 'data-tower': t.id, disabled: !open, title: open ? t.name + ' (' + t.cost + ' magic)' : 'Graduate ' + (U.get(t.unit) ? U.get(t.unit).short : t.unit) + ' Explorer to unlock', onclick: function () { S.selected = S.selected === t.id ? null : t.id; SQ.$$('.towerbtn', bar).forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-tower') === S.selected); }); } }, [h('img', { src: SQ.art.newArt(t.art, 128), alt: '' }), h('span', open ? t.name : '🔒 ' + t.name), h('small', open ? t.cost + ' ✨' : 'locked')]);
-      return b;
-    }));
-    var startBtn = h('button.btn.primary.big', { 'data-key': 'wave', onclick: function () { nextWave(); } }, '▶ Start wave 1');
-    var info = h('p.labnote', 'Pick a defense, then tap a round stone pad. Each defense is strongest against the attacks it stops.');
-    var el = h('div.card.wide.gamecard', [
-      h('div.gamebar', [h('div.chip', '🏰 Level ' + (lv + 1) + ': ' + LV[lv].name + (cleared[lv] ? ' · cleared ✔' : '')), h('div.modetoggle', { 'data-list': '1', role: 'group', 'aria-label': 'Play or watch demo' }, [modeBtns.play, modeBtns.demo]), status]),
-      canvas, bar, info, h('div.actions', [startBtn, lv < LV.length - 1 && cleared[lv] ? h('button.btn', { onclick: function () { SQ.go('defense', { level: lv + 1 }, { replace: true }); } }, 'Next level ▶') : null]),
+  // the painted road on td_map (1600 × 900 image coordinates), from the forest (left) to the castle gate (right)
+  var ROAD = [[0, 456], [150, 456], [260, 430], [340, 330], [430, 262], [520, 255], [580, 320], [620, 430], [690, 560], [760, 600], [840, 560], [880, 460], [940, 340], [1030, 282], [1120, 286], [1200, 340], [1280, 420], [1380, 450], [1490, 456]];
+  var IMG_W = 1600, IMG_H = 900;
+  var CUM = [0]; for (var ri = 1; ri < ROAD.length; ri++) CUM.push(CUM[ri - 1] + Math.hypot(ROAD[ri][0] - ROAD[ri - 1][0], ROAD[ri][1] - ROAD[ri - 1][1]));
+  var ROAD_LEN = CUM[CUM.length - 1];
+  function roadAt(d) {
+    d = Math.max(0, Math.min(ROAD_LEN, d));
+    for (var i = 1; i < ROAD.length; i++) if (d <= CUM[i]) { var a = ROAD[i - 1], b = ROAD[i], f = (d - CUM[i - 1]) / ((CUM[i] - CUM[i - 1]) || 1); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]; }
+    return ROAD[ROAD.length - 1].slice();
+  }
+  var SPEED = 105; // image px per second (about 17 s from the forest to the gate)
+  var T = { pause: 1300, blockedPlay: 2000, blockedWatch: 2800, through: 2400, gap: 650, demoThink: 2300, demoPick: 3500 };
+  var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /** "a phishing email", "an old-software bug" */
+  function an(a) { return (/^[aeiou]/i.test(a.noun) ? 'an ' : 'a ') + a.noun; }
+  function An(a) { var t = an(a); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function unlockedAttacks() {
+    var all = SQ.isGP() || (SQ.path && SQ.path.extendedOpen());
+    return ATTACKS.filter(function (a) { if (a.starter || all) return true; var s = U.st(a.unit, 'explorer'); return !!(s.learned || s.graduated); });
+  }
+  function rec() { var g = SQ.P.games.defense || (SQ.P.games.defense = {}); return g.v2 || (g.v2 = { howSeen: null, rounds: 0, bestStars: 0, lastStars: 0, last: null }); }
+  function art(stem) { return SQ.art.newArt(stem, 256); }
+
+  // ---------- How to play (before his first game; the "?" button shows the same card) ----------
+  function howCard(onGo, goLabel) {
+    var ex = h('div.dhowrow', { 'aria-hidden': 'true' }, [
+      h('div.dhowatk', [h('img', { src: art('m_keese_phish'), alt: '' }), h('span.dtag', '📧 Phishing email')]),
+      h('span.dhowarrow', '→'),
+      h('div.dcard.static', [h('img', { src: art('d_seal_dmarc'), alt: '' }), h('span', 'Check the sender')]),
+      h('span.dhowarrow', '→'),
+      h('span.dstamp.static', 'Blocked!'),
     ]);
-    function setDemo(on) { S.demo = on; if (on) { S.demoUsed = true; SQ.demoEnter(); } else SQ.demoLeave(); modeBtns.play.classList.toggle('on', !on); modeBtns.demo.classList.toggle('on', on); el.classList.toggle('demo', on); info.textContent = on ? '👀 Demo: the castle places defenses by itself. Demo play never earns rewards.' : 'Your turn! The board stays exactly as it is.'; }
-    function nextWave() {
-      if (S.over) { SQ.go('defense', { level: lv }, { replace: true }); return; }
-      if (S.running && S.spawnQ.length + S.mons.length) return;
-      S.wave++;
-      var W = LV[lv].waves[S.wave]; if (!W) return;
-      for (var i = 0; i < W.length; i += 2) for (var k = 0; k < W[i + 1]; k++) S.spawnQ.push(W[i]);
-      S.spawnQ = SQ.shuffle(S.spawnQ); S.nextSpawn = 0; S.running = true;
-      startBtn.textContent = '⏳ Wave ' + (S.wave + 1) + ' of ' + LV[lv].waves.length; startBtn.disabled = true;
+    return h('div.center.dhow', [h('h2.title', '🏰 How to play'), SQ.say('navi', ['Keep the castle\'s website safe.', 'Attacks march toward the gate.', 'Pick the defense that stops each one.']), ex, h('p.small', 'Stop 10 attacks to win. A wrong pick just gives you a hint.'), h('div.actions', [h('button.btn.primary.big', { 'data-key': 'howgo', onclick: onGo }, goLabel)])]);
+  }
+  function howScreen() {
+    var el = h('div.card.center', [howCard(function () { rec().howSeen = new Date(SQ.now()).toISOString(); SQ.save(); SQ.go('defense', {}, { replace: true }); }, '▶ Let\'s play')]);
+    return { el: el, title: 'Castle Defense', bg: 'castle_gate', music: 'field', learning: !!(SQ.todayPath && SQ.todayPath.doneToday()) };
+  }
+  SQ.screens.defenseHow = howScreen;
+
+  // ---------- the game ----------
+  SQ.screens.defense = function (p) {
+    if (!rec().howSeen && !p.skipHow) return howScreen();
+    var S = { mode: 'play', started: false, paused: false, help: false, stopped: 0, firstTry: 0, through: 0, idle: 0, log: [], cur: null, phase: 'idle', phaseAt: 0, t: 0, events: [], demoUsed: false, bag: [], lastId: null, done: false, n: 0 };
+    var GEO = { W: 0, H: 0, s: 1, ox: 0, oy: 0, sz: 96, startD: 0, gateD: ROAD_LEN };
+    var board = h('div.dboard' + (SQ.isGrove() ? '.grove' : ''), { role: 'img', 'aria-label': 'The road to the castle gate' });
+    if (!SQ.isGrove()) { var bgUrl = SQ.art.find('new/td_map_16x9', ['1600', '800']); if (bgUrl) board.style.backgroundImage = 'url("' + bgUrl + '")'; }
+    var castle = h('div.dcastle', '🏰 Castle website');
+    var BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+    var atkImg = h('img.datk', { alt: '', draggable: 'false', src: BLANK, style: { opacity: '0' } }), tag = h('div.dtag.onboard'), defImg = h('img.ddef', { alt: '', draggable: 'false', src: BLANK, style: { opacity: '0' } }), stamp = h('div.dstamp', 'Blocked!'), flash = h('div.dflash');
+    [castle, atkImg, defImg, tag, stamp, flash].forEach(function (x) { board.appendChild(x); });
+    var bar = h('div.dprog', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': String(GOAL), 'aria-valuenow': '0' }, [h('div.dprogfill')]);
+    var barLabel = h('span.dproglabel', 'Stop ' + GOAL + ' attacks');
+    var bPlay = h('button.on', { 'aria-pressed': 'true', onclick: function () { setMode('play'); } }, '🎮 Play');
+    var bWatch = h('button', { 'aria-pressed': 'false', onclick: function () { setMode('watch'); } }, '👀 Watch demo');
+    var helpBtn = h('button.btn.dhelp', { 'aria-label': 'How to play', title: 'How to play', onclick: function () { openHelp(); } }, '?');
+    var cap = h('p.dcap', { 'aria-live': 'polite' }, 'Attacks are coming! Press Start, then pick the defense that stops each one.');
+    var why = h('p.dwhy');
+    var cards = h('div.dchoices', { 'data-list': '1' });
+    var startBtn = h('button.btn.primary.big', { 'data-key': 'start', onclick: function () { start(); } }, '▶ Start');
+    var actions = h('div.actions.dactions', [startBtn]);
+    var endBox = h('div.dend', { hidden: true });
+    var pauseBox = h('div.dpause', { hidden: true }, [h('p.say', 'Paused. Ready when you are!'), h('button.btn.primary.big', { onclick: function () { S.paused = false; S.idle = 0; pauseBox.hidden = true; } }, '▶ Keep playing')]);
+    board.appendChild(pauseBox);
+    var el = h('div.card.wide.gamecard.dgame', [
+      h('div.gamebar', [h('div.dprogwrap', [barLabel, bar]), h('div.dtools', [h('div.modetoggle', { 'data-list': '1', role: 'group', 'aria-label': 'Play or watch demo' }, [bPlay, bWatch]), helpBtn])]),
+      board, cap, why, cards, actions, endBox,
+    ]);
+
+    // ----- geometry: the board shows td_map with "cover" sizing, right-aligned so the gate stays in view -----
+    function layout() {
+      var W = board.clientWidth, H = board.clientHeight; if (!W || !H) return;
+      var s = Math.max(W / IMG_W, H / IMG_H);
+      GEO.W = W; GEO.H = H; GEO.s = s; GEO.ox = W - IMG_W * s; GEO.oy = (H - IMG_H * s) / 2;
+      GEO.sz = Math.max(64, Math.min(128, Math.round(H * 0.27)));
+      var startD = 0; while (startD < ROAD_LEN && roadAt(startD)[0] * s + GEO.ox < -GEO.sz / 2) startD += 4;
+      GEO.startD = startD; GEO.gateD = ROAD_LEN;
+      atkImg.style.width = atkImg.style.height = defImg.style.width = defImg.style.height = GEO.sz + 'px';
+      render(0);
     }
-    function pathPos(d) {
-      for (var i = 1; i < PATH.length; i++) { var a = PATH[i - 1], b = PATH[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= L) return [a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L]; d -= L; }
-      return null;
+    function toBoard(d) { var q = roadAt(d); return [q[0] * GEO.s + GEO.ox, q[1] * GEO.s + GEO.oy]; }
+
+    // ----- round flow -----
+    function setProgress() { bar.firstChild.style.width = Math.round(100 * S.stopped / GOAL) + '%'; bar.setAttribute('aria-valuenow', String(S.stopped)); barLabel.textContent = S.started ? 'Stopped ' + S.stopped + ' of ' + GOAL : 'Stop ' + GOAL + ' attacks'; }
+    function start() { if (S.started) return; S.started = true; startBtn.remove(); S.phase = 'gap'; S.phaseAt = S.t; cap.textContent = S.mode === 'watch' ? 'Watch how the castle stops each attack.' : 'Here they come! Read the label, then pick a defense.'; setProgress(); }
+    function nextAttack() {
+      var list = unlockedAttacks();
+      if (!S.bag.length) { S.bag = SQ.shuffle(list.slice()); if (S.bag.length > 1 && S.bag[0].id === S.lastId) S.bag.push(S.bag.shift()); }
+      var a = S.bag.shift(); S.lastId = a.id; return a;
     }
-    function place(x, y) {
-      if (x > 1500 && y > 300 && y < 600) { SQ.wallet.secret('gate_flag'); SQ.toast('🏰 The castle banner waves at you!'); return; }
-      if (!S.selected) return;
-      var t = TOW.filter(function (tt) { return tt.id === S.selected; })[0];
-      var pad = PADS.filter(function (pd) { return Math.hypot(pd[0] - x, pd[1] - y) < 60; })[0];
-      if (!pad || S.towers.some(function (tw) { return tw.x === pad[0] && tw.y === pad[1]; })) return;
-      if (S.mana < t.cost) { SQ.toast('Not enough magic yet: stop a few monsters first.'); return; }
-      S.mana -= t.cost; S.towers.push({ t: t, x: pad[0], y: pad[1], cd: 0 });
-      SQ.audio.sfx('item');
+    function spawn() {
+      var a = nextAttack(), avail = unlockedAttacks().map(function (x) { return x.def; });
+      var others = SQ.shuffle(avail.filter(function (d) { return d !== a.def; }).filter(function (d, i, arr) { return arr.indexOf(d) === i; }));
+      if (others.length < 2) others = others.concat(SQ.shuffle(Object.keys(DEFENSES).filter(function (d) { return d !== a.def && others.indexOf(d) < 0; })));
+      S.n++;
+      S.cur = { n: S.n, atk: a, d: GEO.startD, prevD: GEO.startD, misses: 0, wrong: {}, picked: false, choices: SQ.shuffle([a.def].concat(others.slice(0, 2))), endAt: 0 };
+      S.phase = 'walk'; S.phaseAt = S.t;
+      atkImg.src = art(a.art); atkImg.style.opacity = '1'; defImg.style.opacity = '0'; stamp.style.opacity = '0';
+      tag.textContent = a.icon + ' ' + a.label; tag.style.opacity = '1';
+      why.textContent = '';
+      cap.textContent = S.mode === 'watch' ? An(a) + ' arrives…' : 'Incoming: ' + a.label + '. Pick the defense that stops it!';
+      drawCards();
+      if (S.mode === 'watch') scheduleDemo();
     }
-    canvas.addEventListener('pointerdown', function (e) { if (S.demo) return; var r = canvas.getBoundingClientRect(); place((e.clientX - r.left) * 1600 / r.width, (e.clientY - r.top) * 900 / r.height); });
-    function demoBrain(dt) {
-      S.demoT = (S.demoT || 0) - dt; if (S.demoT > 0) return; S.demoT = 0.8;
-      var need = {}; S.spawnQ.concat(S.mons.map(function (m) { return m.k; })).forEach(function (k) { need[k] = (need[k] || 0) + 1; });
-      var keys = Object.keys(need).sort(function (a, b) { return need[b] - need[a]; });
-      var free = PADS.filter(function (pd) { return !S.towers.some(function (tw) { return tw.x === pd[0] && tw.y === pd[1]; }); });
-      if (!free.length) return;
-      for (var i = 0; i < keys.length; i++) {
-        var best = TOW.filter(function (t) { return unlocked(t) && t.hits.indexOf(keys[i]) >= 0 && S.mana >= t.cost; })[0];
-        if (best) { S.selected = best.id; place(free[0][0], free[0][1]); S.selected = null; return; }
-      }
-      if (!S.running && !S.over) nextWave();
-    }
-    function update(dt) {
-      if (S.demo) demoBrain(dt);
-      if (S.running && S.spawnQ.length) { S.nextSpawn -= dt; if (S.nextSpawn <= 0) { var k = S.spawnQ.shift(), m = MON[k]; S.mons.push({ k: k, d: 0, hp: m.hp * (1 + lv * 0.15), max: m.hp * (1 + lv * 0.15), sp: m.speed }); S.nextSpawn = k === 'swarm' ? 0.35 : 0.9; } }
-      S.mons.forEach(function (m) { m.d += m.sp * dt; var p2 = pathPos(m.d); if (!p2) { m.gone = true; S.hp -= MON[m.k].dmg; SQ.audio.sfx('wrong'); if (!S.healed && S.hp <= 4 && S.towers.some(function (tw) { return tw.t.heal; })) { S.healed = true; S.hp = Math.min(10, S.hp + 4); SQ.toast('💎 Backup crystal restored the castle!'); } } else { m.x = p2[0]; m.y = p2[1]; } });
-      S.towers.forEach(function (tw) {
-        tw.cd -= dt; if (tw.cd > 0) return;
-        var target = null, bestD = 1e9;
-        S.mons.forEach(function (m) { if (m.gone || m.x == null) return; var dd = Math.hypot(m.x - tw.x, m.y - tw.y); if (dd < tw.t.range && m.d < bestD + 1e6) { if (!target || m.d > target.d) target = m; } });
-        if (!target) return;
-        tw.cd = tw.t.rate;
-        var strong = tw.t.hits.indexOf(target.k) >= 0;
-        S.shots.push({ x: tw.x, y: tw.y, tx: target.x, ty: target.y, life: 0.2, strong: strong });
-        function hurt(m) { m.hp -= tw.t.dmg * (strong ? 3 : 0.4); if (m.hp <= 0 && !m.gone) { m.gone = true; m.dead = true; S.mana += 8; } }
-        hurt(target);
-        if (tw.t.splash && strong) S.mons.forEach(function (m) { if (m !== target && !m.gone && m.x != null && Math.hypot(m.x - target.x, m.y - target.y) < tw.t.splash && m.k === target.k) hurt(m); });
+    function drawCards() {
+      cards.innerHTML = '';
+      var c = S.cur; if (!c) return;
+      c.choices.forEach(function (d) {
+        var D = DEFENSES[d];
+        var b = h('button.dcard.tapchoice', { 'data-def': d, onclick: function () { if (S.mode === 'watch') return; pick(d); } }, [h('img', { src: art(D.art), alt: '' }), h('span', D.icon + ' ' + D.name)]);
+        if (c.wrong[d]) { b.classList.add('wrong'); b.setAttribute('aria-disabled', 'true'); }
+        cards.appendChild(b);
       });
-      S.mons = S.mons.filter(function (m) { return !m.gone; });
-      S.shots.forEach(function (s) { s.life -= dt; }); S.shots = S.shots.filter(function (s) { return s.life > 0; });
-      if (S.hp <= 0 && !S.over) { S.over = true; S.running = false; startBtn.disabled = false; startBtn.textContent = '↻ Try again'; info.textContent = 'The castle fell this time. Tip: match each defense to the attacks it stops!'; }
-      if (S.running && !S.spawnQ.length && !S.mons.length) {
-        S.running = false;
-        if (S.wave >= LV[lv].waves.length - 1) win();
-        else { startBtn.disabled = false; startBtn.textContent = '▶ Start wave ' + (S.wave + 2); S.mana += 40; }
+    }
+    function card(d) { return cards.querySelector('[data-def="' + d + '"]'); }
+    function pick(d, fromDemo) {
+      var c = S.cur; if (!c || !(S.phase === 'walk' || S.phase === 'pause') || S.paused || S.help) return;
+      if (c.wrong[d]) return; // already marked: no extra miss
+      S.idle = 0; c.picked = true;
+      var D = DEFENSES[d];
+      if (d === c.atk.def) {
+        S.stopped++; if (!c.misses) S.firstTry++;
+        S.log.push({ atk: c.atk.id, firstTry: !c.misses, through: false });
+        S.phase = 'blocked'; S.phaseAt = S.t;
+        defImg.src = art(D.art);
+        var b = card(d); if (b) b.classList.add('right');
+        cap.textContent = S.mode === 'watch' ? An(c.atk) + ' arrives → ' + D.name + ' → Blocked!' : 'Blocked! ' + D.name + ' stops ' + an(c.atk) + '.';
+        why.textContent = c.atk.why;
+        setProgress();
+        SQ.audio.sfx('correct');
+      } else {
+        c.misses++; c.wrong[d] = true;
+        var w = card(d); if (w) { w.classList.add('wrong'); w.setAttribute('aria-disabled', 'true'); }
+        S.phase = 'pause'; S.phaseAt = S.t;
+        if (c.misses >= 2) { var r = card(c.atk.def); if (r) r.classList.add('reveal'); cap.textContent = 'Here\'s the one: ' + DEFENSES[c.atk.def].name + '. Tap it!'; }
+        else cap.textContent = 'Not that one. Hint: ' + c.atk.hint;
+        SQ.audio.sfx('tap');
       }
-      status.textContent = '❤ ' + Math.max(0, S.hp) + '  ✨ ' + S.mana + '  ' + (S.demo ? '👀 demo' : '');
     }
-    function win() {
-      S.over = true; startBtn.disabled = false; startBtn.textContent = '↻ Play again';
-      var first = !cleared[lv];
-      var paidChips = null;
-      if (!S.demoUsed) {
-        if (first) cleared[lv] = new Date(SQ.now()).toISOString();
-        g.best = g.best || {}; g.best[lv] = Math.max(g.best[lv] || 0, S.hp);
-        var r = SQ.wallet.earnOnce('td:level:' + (lv + 1), 2, 'Castle Defense level ' + (lv + 1));
-        var rp = SQ.wallet.rupeesOnce('td:level:' + (lv + 1), 15, 'Castle Defense');
-        paidChips = SQ.wallet.payChips(r, rp);
-        if (lv >= 2) SQ.wallet.secret('defense_3');
-        SQ.save();
-      }
-      SQ.audio.sfx('levelup');
-      info.innerHTML = ''; SQ.append(info, ['🏆 Level ' + (lv + 1) + ' defended! ', S.demoUsed ? '(Demo was used: no rewards for this run.)' : '']);
-      if (paidChips) info.appendChild(paidChips);
-      if (lv < LV.length - 1) el.querySelector('.actions').appendChild(h('button.btn', { onclick: function () { SQ.go('defense', { level: lv + 1 }, { replace: true }); } }, 'Next level ▶'));
+    function through() {
+      var c = S.cur; S.phase = 'through'; S.phaseAt = S.t; S.through++;
+      S.log.push({ atk: c.atk.id, firstTry: false, through: true });
+      if (!c.picked) S.idle++;
+      cap.textContent = 'It reached the gate! Next time: ' + DEFENSES[c.atk.def].name + '.';
+      why.textContent = c.atk.why;
+      var r = card(c.atk.def); if (r) r.classList.add('reveal');
+      SQ.audio.sfx('wrong');
+      if (S.mode === 'play' && S.idle >= 2) { S.paused = true; pauseBox.hidden = false; }
     }
-    function draw() {
-      ctx.clearRect(0, 0, 1600, 900);
-      if (bg.complete && bg.naturalWidth) ctx.drawImage(bg, 0, 0, 1600, 900); else { ctx.fillStyle = '#3d5a2a'; ctx.fillRect(0, 0, 1600, 900); }
-      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      if (!(bg.complete && bg.naturalWidth)) { ctx.strokeStyle = 'rgba(176,132,80,.9)'; ctx.lineWidth = 64; ctx.beginPath(); PATH.forEach(function (pt, i) { if (i) ctx.lineTo(pt[0], pt[1]); else ctx.moveTo(pt[0], pt[1]); }); ctx.stroke(); }
-      PADS.forEach(function (pd) { ctx.fillStyle = 'rgba(255,248,225,.55)'; ctx.strokeStyle = 'rgba(80,60,30,.8)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(pd[0], pd[1], 40, 0, 7); ctx.fill(); ctx.stroke(); });
-      S.towers.forEach(function (tw) { var im = IMG[tw.t.id]; if (S.selected === tw.t.id || true) { ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(tw.x, tw.y, tw.t.range, 0, 7); ctx.stroke(); } if (im.complete && im.naturalWidth) ctx.drawImage(im, tw.x - 42, tw.y - 50, 84, 84); });
-      S.mons.forEach(function (m) { if (m.x == null) return; var im = IMG[m.k], sz = m.k === 'moblin' || m.k === 'curse' || m.k === 'mimic' ? 84 : 64; var bob = MON[m.k].fly ? Math.sin(S.t * 6 + m.d) * 6 : 0; if (im.complete && im.naturalWidth) ctx.drawImage(im, m.x - sz / 2, m.y - sz / 2 - 10 + bob, sz, sz); ctx.fillStyle = '#300'; ctx.fillRect(m.x - 26, m.y - sz / 2 - 18, 52, 6); ctx.fillStyle = '#e04848'; ctx.fillRect(m.x - 26, m.y - sz / 2 - 18, 52 * Math.max(0, m.hp / m.max), 6); });
-      S.shots.forEach(function (s) { ctx.strokeStyle = s.strong ? 'rgba(255,240,140,.95)' : 'rgba(200,200,255,.5)'; ctx.lineWidth = s.strong ? 6 : 2; ctx.beginPath(); ctx.moveTo(s.x, s.y - 20); ctx.lineTo(s.tx, s.ty); ctx.stroke(); });
-      ctx.fillStyle = 'rgba(20,14,8,.65)'; ctx.fillRect(1380, 18, 200, 50); ctx.fillStyle = '#fff3c4'; ctx.font = '700 26px Nunito, sans-serif'; ctx.fillText('🏰 ❤ ' + Math.max(0, S.hp), 1400, 52);
+    function finish() {
+      S.phase = 'done'; S.done = true; S.cur = null;
+      cards.innerHTML = ''; cap.textContent = ''; why.textContent = '';
+      atkImg.style.opacity = defImg.style.opacity = stamp.style.opacity = tag.style.opacity = '0';
+      var stars = S.firstTry >= 9 && !S.through ? 3 : S.firstTry >= 6 ? 2 : 1;
+      var recorded = S.mode === 'play' && !S.demoUsed && !SQ.readOnly;
+      if (recorded) { var R = rec(); R.rounds = (R.rounds || 0) + 1; R.lastStars = stars; R.bestStars = Math.max(R.bestStars || 0, stars); R.last = new Date(SQ.now()).toISOString(); SQ.save(); }
+      var lines = recap();
+      endBox.innerHTML = '';
+      SQ.append(endBox, [
+        S.demoUsed ? null : SQ.starsFor(stars === 3 ? { mode: 'try' } : stars === 2 ? { mode: 'check', passed: true, right: 4 } : { mode: 'check', passed: false, right: 3 }),
+        h('h2.title', S.demoUsed ? 'Demo finished!' : 'Castle safe! 🏰'),
+        h('ul.drecap', lines.map(function (l) { return h('li', l); })),
+        S.demoUsed ? h('p.small', 'The demo used Watch mode, so this round isn\'t saved. Play it yourself!') : null,
+        h('div.actions', [h('button.btn.primary.big', { 'data-key': 'again', onclick: function () { SQ.go('defense', { skipHow: true }, { replace: true }); } }, S.demoUsed ? '🎮 Play it myself' : '↻ Play again'), h('button.btn', { 'data-key': 'home', onclick: function () { SQ.home(); } }, '🏠 Home')]),
+      ]);
+      endBox.hidden = false; el.classList.add('finished');
+      SQ.audio.sfx(S.demoUsed ? 'page' : 'levelup');
     }
-    var raf = null, last = 0, alive = true;
-    function loop(ts) {
+    function recap() {
+      var by = {}; S.log.forEach(function (x) { if (!x.through) by[x.atk] = (by[x.atk] || 0) + 1; });
+      var ids = Object.keys(by).sort(function (a, b) { return by[b] - by[a]; });
+      var out = ids.slice(0, 3).map(function (id) { var a = ATTACKS.filter(function (x) { return x.id === id; })[0], n = by[id]; return 'You stopped ' + (n === 1 ? an(a) : n + ' ' + a.plural) + ' ' + DEFENSES[a.def].by + '.'; });
+      if (out.length < 3) out.push(S.firstTry + ' of ' + GOAL + ' stopped on the first try.');
+      if (out.length < 3) out.push(S.through ? S.through + ' got to the gate. Their defenses are in the lesson.' : 'Nothing got through. The castle\'s website stayed safe!');
+      return out.slice(0, 3);
+    }
+    // ----- Watch demo: the same loop, at reading pace, with captions -----
+    function at(ms, fn) { S.events.push({ t: S.t + ms, fn: fn }); }
+    function scheduleDemo(fast) {
+      var n = S.cur && S.cur.n; if (!n) return;
+      at(fast ? 700 : T.demoThink, function () { if (S.mode !== 'watch' || !S.cur || S.cur.n !== n || S.phase === 'blocked') return; var D = DEFENSES[S.cur.atk.def]; var b = card(S.cur.atk.def); if (b) b.classList.add('demo-pick'); cap.textContent = An(S.cur.atk) + ' arrives → ' + D.name + '…'; });
+      at(fast ? 1600 : T.demoPick, function () { if (S.mode !== 'watch' || !S.cur || S.cur.n !== n) return; S.phase = S.phase === 'pause' ? 'walk' : S.phase; pick(S.cur.atk.def, true); });
+    }
+    function setMode(m) {
+      if (m === S.mode) return;
+      S.mode = m; bPlay.classList.toggle('on', m === 'play'); bWatch.classList.toggle('on', m === 'watch');
+      bPlay.setAttribute('aria-pressed', m === 'play' ? 'true' : 'false'); bWatch.setAttribute('aria-pressed', m === 'watch' ? 'true' : 'false');
+      el.classList.toggle('demo', m === 'watch');
+      if (m === 'watch') { S.demoUsed = true; SQ.demoEnter(); S.paused = false; pauseBox.hidden = true; if (!S.started) start(); else if (S.cur && (S.phase === 'walk' || S.phase === 'pause')) scheduleDemo(true); }
+      else { SQ.demoLeave(); SQ.$$('.demo-pick', cards).forEach(function (b) { b.classList.remove('demo-pick'); }); if (S.cur && (S.phase === 'walk' || S.phase === 'pause')) cap.textContent = 'Your turn! Pick the defense that stops the ' + S.cur.atk.noun + '.'; }
+    }
+    function openHelp() {
+      if (S.help) return; S.help = true;
+      var m = SQ.modal(howCard(function () { m.close(); }, 'Got it'), { onClose: function () { S.help = false; } });
+    }
+    // ----- fixed-timestep simulation -----
+    function update(dt) {
+      S.t += dt;
+      if (S.events.length) { var due = S.events.filter(function (e) { return e.t <= S.t; }); S.events = S.events.filter(function (e) { return e.t > S.t; }); due.forEach(function (e) { e.fn(); }); }
+      if (!S.started || S.done || S.paused || S.help) { if (S.cur) S.cur.prevD = S.cur.d; return; }
+      var c = S.cur, age = S.t - S.phaseAt;
+      if (c) c.prevD = c.d;
+      if (S.phase === 'walk') { c.d += SPEED * dt / 1000; if (c.d >= GEO.gateD) { c.d = GEO.gateD; through(); } }
+      else if (S.phase === 'pause') { if (age >= T.pause) S.phase = 'walk'; }
+      else if (S.phase === 'blocked') { if (age >= (S.mode === 'watch' ? T.blockedWatch : T.blockedPlay)) { if (S.stopped >= GOAL) finish(); else { S.phase = 'gap'; S.phaseAt = S.t; S.cur = null; cards.innerHTML = ''; } } }
+      else if (S.phase === 'through') { if (age >= T.through) { S.phase = 'gap'; S.phaseAt = S.t; S.cur = null; cards.innerHTML = ''; } }
+      else if (S.phase === 'gap') { if (age >= T.gap) spawn(); }
+    }
+    function render(alpha) {
+      var c = S.cur, age = S.t - S.phaseAt;
+      var shake = 0;
+      if (S.phase === 'through' && !RM && age < 150) shake = [2, -2, 2, -1, 1, 0][Math.floor(age / 25)] || 0;
+      board.style.transform = shake ? 'translate3d(' + shake + 'px,0,0)' : '';
+      flash.style.opacity = S.phase === 'through' && age < 400 ? String(Math.round((1 - age / 400) * 30) / 100) : '0';
+      if (!c || !GEO.W) { atkImg.style.opacity = '0'; tag.style.opacity = '0'; return; }
+      var d = c.prevD + (c.d - c.prevD) * (alpha || 0);
+      var q = toBoard(d), sz = GEO.sz;
+      var x = Math.round(q[0] - sz / 2), y = Math.round(q[1] - sz * 0.88);
+      atkImg.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+      // attacker fades when blocked or at the gate
+      var fade = S.phase === 'blocked' ? Math.max(0, 1 - Math.max(0, age - 500) / 600) : S.phase === 'through' ? Math.max(0, 1 - age / 700) : 1;
+      atkImg.style.opacity = String(Math.round(fade * 100) / 100);
+      // the big label above the attacker, kept inside the board
+      var tw = tag.offsetWidth, th = tag.offsetHeight;
+      var tx = Math.round(Math.max(6, Math.min(GEO.W - tw - 6, q[0] - tw / 2))), ty = Math.round(Math.max(6, y - th - 6));
+      tag.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0)';
+      tag.style.opacity = S.phase === 'blocked' ? '0' : String(Math.round(fade * 100) / 100);
+      // the defense appears in front of the attacker, with a "Blocked!" stamp
+      if (S.phase === 'blocked') {
+        var pop = RM ? 1 : Math.min(1, 0.8 + age / 1000);
+        var dx = Math.round(Math.min(GEO.W - sz - 4, x + sz * 0.8)), dy = y;
+        defImg.style.transform = 'translate3d(' + dx + 'px,' + dy + 'px,0)' + (pop < 1 ? ' scale(' + pop.toFixed(2) + ')' : '');
+        defImg.style.opacity = String(Math.min(1, Math.round(age / 2.5) / 100));
+        var sw = stamp.offsetWidth, sh = stamp.offsetHeight, scx = (x + dx + sz) / 2;
+        stamp.style.transform = 'translate3d(' + Math.round(Math.max(6, Math.min(GEO.W - sw - 6, scx - sw / 2))) + 'px,' + Math.round(Math.max(6, y - sh - 8)) + 'px,0)';
+        stamp.style.opacity = String(Math.min(1, Math.round(age / 2) / 100));
+      } else { defImg.style.opacity = '0'; stamp.style.opacity = '0'; }
+    }
+    var raf = 0, last = 0, acc = 0, alive = true, manual = false;
+    function frame(ts) {
       if (!alive) return;
-      var dt = Math.min(0.05, ((ts - (last || ts)) / 1000)) * (SQ.speed || 1); last = ts;
-      if (!S.paused) { S.t += dt; update(dt); }
-      draw();
-      raf = requestAnimationFrame(loop);
+      if (!manual) {
+        var dt = last ? Math.min(250, ts - last) : 0; last = ts;
+        if (!document.hidden) { acc += dt; while (acc >= STEP) { update(STEP); acc -= STEP; } }
+      }
+      render(manual ? 0 : acc / STEP);
+      raf = window.requestAnimationFrame(frame);
     }
-    raf = requestAnimationFrame(loop);
-    function onKey(e) { if (e.key === ' ' && e.target === document.body) { S.paused = !S.paused; e.preventDefault(); } }
-    document.addEventListener('keydown', onKey);
-    SQ.defenseState = S; SQ.defensePlace = place; SQ.defenseNext = nextWave;
-    return { el: el, title: 'Castle Defense', bg: 'castle_gate', music: 'fire', learning: !!(SQ.todayPath && SQ.todayPath.doneToday()), cls: 'gamescreen', cleanup: function () { alive = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); if (S.demo) SQ.demoLeave(); } };
+    raf = window.requestAnimationFrame(frame);
+    var ro = null;
+    if (window.ResizeObserver) { ro = new ResizeObserver(function () { layout(); }); ro.observe(board); }
+    window.addEventListener('resize', layout);
+    setTimeout(layout, 0);
+    setProgress();
+    // test and video hooks: a manual clock steps the same fixed-timestep simulation
+    SQ.defense = {
+      state: function () { return S; }, geo: function () { return GEO; }, ATTACKS: ATTACKS, DEFENSES: DEFENSES, GOAL: GOAL, STEP: STEP,
+      manual: function (on) { manual = !!on; acc = 0; last = 0; },
+      advance: function (ms) { var n = Math.round(ms / STEP); for (var i = 0; i < n; i++) update(STEP); render(0); },
+      start: start, pick: pick, setMode: setMode, layout: layout,
+    };
+    return {
+      el: el, title: 'Castle Defense', bg: 'castle_gate', music: 'fire', learning: !!(SQ.todayPath && SQ.todayPath.doneToday()), cls: 'gamescreen',
+      cleanup: function () { alive = false; window.cancelAnimationFrame(raf); window.removeEventListener('resize', layout); if (ro) ro.disconnect(); if (S.mode === 'watch') SQ.demoLeave(); },
+    };
   };
-  SQ.DEFENSE = { MON: MON, TOW: TOW, LEVELS: LEVELS, unlocked: unlocked, kidLevels: kidLevels, kidTowers: kidTowers };
+  SQ.DEFENSE = { ATTACKS: ATTACKS, DEFENSES: DEFENSES, GOAL: GOAL, unlocked: unlockedAttacks };
 })();
 
 /* src/51-ctf.js */
@@ -4621,7 +4744,6 @@
     var TD = SQ.todayPath, due = U.dueMemory().length, miss = SQ.missed.list().length;
     var guide = h('img.home-navi', { src: SQ.art.portrait('navi'), alt: '' });
     var done = TD.doneToday();
-    var cleared = Object.keys((SQ.P.games.defense || {}).cleared || {}).length;
     // wallet 1.5: once his Security path is done, "Next up" points to the next app in today's family plan
     var nextUp = h('div.nextup.homenext'), fw = window.FamilyWallet;
     if (done && fw && typeof fw.mountNextUp === 'function') { try { fw.mountNextUp(nextUp, { app: 'security', skin: SQ.wallet.skin() }); } catch (e) { SQ.logError(e); } }
@@ -4631,7 +4753,7 @@
       h('div.bigthree', [
         h('button.tile.big3' + (done ? '.donetile' : '.primary'), { 'data-key': 'today', onclick: function () { SQ.audio.sfx('select'); SQ.go('today'); } }, [h('span.ticon', done ? '✔' : '▶'), h('span.tlabel', 'Today'), h('span.tsub', TD.summary())]),
         h('button.tile.big3', { 'data-key': 'review', onclick: function () { SQ.audio.sfx('select'); SQ.go('review'); } }, [h('span.ticon', '🧠'), h('span.tlabel', 'Review'), h('span.tsub', reviewSub)]),
-        h('button.tile.big3', { 'data-key': 'play', onclick: function () { SQ.audio.sfx('select'); SQ.go('defense', { level: Math.min(cleared, SQ.DEFENSE ? SQ.DEFENSE.kidLevels().length - 1 : 0) }); } }, [h('span.ticon', '🏰'), h('span.tlabel', 'Play'), h('span.tsub', 'Castle Defense' + (done || SQ.isGP() ? '' : ' · counts after Today'))]),
+        h('button.tile.big3', { 'data-key': 'play', onclick: function () { SQ.audio.sfx('select'); SQ.go('defense'); } }, [h('span.ticon', '🏰'), h('span.tlabel', 'Play'), h('span.tsub', 'Castle Defense' + (done || SQ.isGP() ? '' : ' · counts after Today'))]),
       ]),
       nextUp,
     ]);
