@@ -1,36 +1,61 @@
-# Security Quest — a guide for parents
+# Security Quest — a guide for parents (v2, simplified)
 
-Security Quest teaches a 9–10-year-old how websites work, how they get broken and how they are defended. It grows to middle-school depth. It is the sixth family app, next to Math Arena, Language Quest, Code Quest, Music Quest and the Family Hub, and uses the same look, rewards, time chip and sync.
+Security Quest teaches a 9–10-year-old how websites work, how they get broken and how they are defended. It is now one focused daily path of about 15 minutes. It's a bonus app in the family plan (Math, Grammar & Spelling, Language and Music come first).
 
-## What your child does
-- **19 units in 8 realms**: how the web works, encryption, passwords and passkeys, tricking people, phishing, email tricks, social apps, gaming scams, SQL injection, cross-site scripting, broken access control, cloud and secrets, updates and supply chain, keeping sites up, ransomware and recovery, AI helpers (flagship), AI tricks, privacy, and white-hat rules.
-- **Three levels per unit**: Explorer (age 9–10), Defender and White-Hat Lab (middle-school depth).
-- **Each level** runs: quick check (he can test out) → story and how it works → **Break it** on a toy site → **Fix it** (he picks the defense and watches the attack fail) → practice → Keep it safe → a **real incident** → exit check → boss.
-- **Memory checks** come 1, 3 and 7 days later, mixed with other units. Passing them marks the level Mastered.
-- **Games**: Castle Defense (tower defense where mastered units unlock defenses), Capture the Triforce (find hidden flags in toy sites), Castle Watch (spot attacks in logs) and temple bosses. Every game has a visible Play / Watch demo switch. The demo never earns rewards.
-- **Case Files** (advanced): 25 real attacks as chain puzzles. He orders the steps, picks the defense that stops the chain earliest, then names the control that failed.
+## His Home: three buttons
+- **Today** (about 15 minutes):
+  1. A short story beat.
+  2. A warm-up: two questions from before.
+  3. The next step of his current unit.
+  4. A check, then "Done for today" with the tokens he earned today and "Next up" (the next app in today's family plan).
+- **Review:** memory checks that are due (1, 3 and 7 days after a unit is passed) and the questions he missed.
+- **Play:** Castle Defense. The defenses unlock as he learns the units.
+  - Play time counts toward tokens only after that day's Today is done.
+  - The "Watch demo" mode never earns anything.
 
-## Safety by design
-- **Every attack runs only against toy websites simulated inside the page.** There is no real network target and no step-by-step for real systems. The cross-site-scripting lab runs its harmless "script note" inside a sealed sandbox box.
-- **The white-hat rule is everywhere**: only test what you own or have permission to test.
-- **Real incidents** are 68 verified records, mostly from 2020–2025 plus a few classic "History corner" cases, each with public sources. They are written for kids, with no scary or private details. Scam safety is framed simply: never share codes or private photos, and tell a grown-up.
-- **No personal data**: he picks a nickname, never his real name. Progress stays on the device and syncs only through the Family Hub.
+## The 8 core units (Explorer level)
+Passwords & passkeys · Phishing & scams · Privacy · Safe downloads · How websites work · Account-takeover chains · AI tricks (prompt injection) · Updates & backups.
+
+Each unit takes two Todays:
+- **Day 1:** story → **Break it** (he attacks a toy website) → **Fix it** (he picks the defense and watches the attack fail) → a 3-question check (hints allowed).
+- **Day 2:** a real incident → keep it safe → the exit check: at least 4 of 5 right, with no hints. It includes an explain-why question and a question in a new setting.
+- **If he misses the exit check,** the next Today re-teaches the unit another way, then gives him fresh questions.
+- He gets read-aloud, kind feedback, and the answer with a reason after 2 tries. Rewards can't be farmed.
+
+**When he has mastered all 8 units,** the same path continues inside Today:
+1. 11 more units (email tricks, injection, cross-site scripting, cloud, AI-written code and more).
+2. 25 real-attack Case Files.
+3. The Defender and White-Hat levels.
+
+## Rewards: tokens only
+- Every 10 minutes of learning earns 1 🪙, up to 6 a day.
+- He spends tokens on your reward list. Tap the 🎁 🪙 counter in the top bar.
+- Shards, rupees, the Market, cosmetics and the Gold Skulltula hunts are gone from his screens.
+- His saved shards and rupees are left untouched. The family wallet turns them into tokens once ("Old treasures converted").
+- Reward tickets he already earned, and approvals still pending, stay valid.
 
 ## Grown-ups corner (⚙, family PIN)
-- **Units guide**: what each unit teaches, talking points, and every incident's sources.
-- **Mastery table**: confirm a mastered level. On a graduated level, **Review (grown-up)** unlocks it for 24 hours. Review earns no rewards.
-- **Rewards and sync**: the same Treasure Wallet, Hyrule Market and Today chip as the other apps. Shards here are **Shields**.
-- **AI helper**: an optional real-AI mode for the castle AI helper lab. It needs the family API key (set in the Family Hub) and your switch. The cap is 20 short replies a day on each device. His nickname, emails and phone numbers are removed before anything is sent. The built-in toy helper works without it and is the default.
+- **Units guide:** what each unit teaches, talking points, safety framing, and the sources for every real incident.
+- **Mastery:** a table of his levels. You can confirm a mastered level.
+- **Who's playing:** switch to the **Grown-up player**. Once you're in the corner, no second PIN is needed. Its features:
+  - your own separate run that earns nothing;
+  - the same simplified app with every level open;
+  - "Choose a lesson" to jump anywhere, including the Case Files.
+- **Look & sound:** Hyrule or Starlit Grove look, music, sounds, read-aloud, keyboard keys.
+- **Rewards and Family sync:** the shared family wallet and sync.
+- **Progress & backup:**
+  - save his progress as a file, or restore it;
+  - change his nickname;
+  - reset.
 
-## The Grown-up player
-You can play your own run. Tap **More → Player → Grown-up** and enter the family PIN.
-- Your run is completely separate: it earns nothing and never counts for him.
-- All levels are open to you, and the quick check lets you test out. You can jump straight to the White-Hat Lab and Case Files.
-- One tap switches back. After 30 idle minutes his laptop switches back to him by itself.
-- On a grown-up laptop the app opens as Grown-up, and his run is view-only there.
-- Grown-up progress is saved on that device only.
+## Safety (unchanged)
+- Every attack runs only against toy websites simulated inside the page. There is no real target and no step-by-step for real systems.
+- The white-hat rule is everywhere: only test what you own or have permission to test.
+- Real incidents are verified, with public sources, and written for kids.
+- He uses a nickname, never his real name. There are no accounts, ads or tracking.
 
-## Good conversation starters
-- "What is the one thing a password manager knows that your eyes can miss?" (The real address.)
-- "Why does 'only test what you own' matter even in a game?"
-- "If a friend's account sends you a code, what do you do?" (Don't share it. Check with the friend another way, and tell a grown-up.)
+## Removed from his screens (kept in the code)
+- Capture the Triforce and Castle Watch.
+- The optional real-AI mode.
+- The Games hub, the More menu, Treasure, Market and Skulltulas.
+- Free browsing of units and Case Files: before mastery, units come only through Today.

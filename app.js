@@ -5,7 +5,7 @@
   'use strict';
   var G = window;
   var SQ = (G.SQ = G.SQ || {});
-  SQ.version = '202612060246';
+  SQ.version = '202612061008';
   SQ.app = 'security';
   SQ.speed = 1; // tests raise this to speed up animations
 
@@ -157,9 +157,18 @@
     if (!prev) prev = { name: 'home', params: {} };
     render(prev.name, prev.params, true);
   };
-  SQ.home = function () { stack = []; render('home', {}, true); };
+  SQ.home = function () { stack = []; if (SQ.todayPath) SQ.todayPath.leave(); render('home', {}, true); };
+  // v2: these screens stay in source (the grown-up player still has them) but are off his screens: Home is Today,
+  // Review and Play only. Case Files open for him inside Today once the 8 core units are mastered.
+  SQ.KID_OFF = { homeV1: 1, units: 1, unit: 1, level: 1, games: 1, more: 1, treasure: 1, market: 1, secrets: 1, rules: 1, timeToday: 1, ctf: 1, ctfChallenge: 1, watch: 1, player: 1, settings: 1, cases: 1, bossIntro: 1, boss: 1, bossWin: 1, bossLose: 1, bossDemoDone: 1, reviewMenu: 1 };
+  SQ.kidAllowed = function (name) {
+    if (SQ.isGP && SQ.isGP()) return true;
+    if (name === 'caseFile' || name === 'caseDone') return !!(SQ.path && SQ.path.extendedOpen());
+    return !SQ.KID_OFF[name];
+  };
   SQ.refresh = function () { if (current) render(current.name, current.params, true); };
   function render(name, params, isBack) {
+    if (!SQ.kidAllowed(name)) { name = 'home'; params = {}; }
     if (current && current.cleanup) { try { current.cleanup(); } catch (e) { SQ.logError(e); } }
     SQ.emit('leave', current);
     if (SQ.speech) SQ.speech.stop();
@@ -347,6 +356,9 @@
   'use strict';
   var SQ = window.SQ, h = SQ.h;
   var W = (SQ.wallet = {});
+  // v2 (simplified app): tokens from learning time are the only reward. Shards, rupees, Gold Skulltulas, the Market and
+  // cosmetics stay in source behind this flag; his saved balances are never touched (wallet 1.5 converts them).
+  W.LEGACY = false;
   var APP = 'security';
   function FW() { return window.FamilyWallet || null; }
   W.FW = FW;
@@ -373,6 +385,7 @@
   // ---------- no farming: shards once per thing learned, rupees once per item ----------
   W.earnOnce = function (onceId, shards, label) {
     var out = { paid: 0, banked: 0, reason: null };
+    if (!W.LEGACY) { out.reason = 'off'; rec('once', { id: onceId, out: out, off: true }); return out; }
     if (noPay()) { out.reason = SQ.isGP() ? 'grownup' : 'demo'; rec('once', { id: onceId, out: out }); return out; }
     var f = FW(); if (!f || !shards) { rec('once', { id: onceId, out: out }); return out; }
     try { out = (typeof f.earnOnce === 'function' ? f.earnOnce(APP, onceId, shards, label) : null) || out; } catch (e) { SQ.logError(e); }
@@ -381,6 +394,7 @@
     return out;
   };
   W.rupeesOnce = function (itemId, rupees, label) {
+    if (!W.LEGACY) { rec('rupeesOnce', { id: itemId, got: 0, off: true }); return 0; }
     if (noPay()) { rec('rupeesOnce', { id: itemId, got: 0, demo: true }); return 0; }
     var f = FW(); if (!f || !rupees) return 0;
     var got = 0;
@@ -392,6 +406,7 @@
   /** a wrong answer still feeds the wallet's rapid-guessing check */
   W.wrong = function (ref) { if (noPay()) return; var f = FW(); if (f && f.answer) try { f.answer(APP, false, 'security:' + ref); } catch (e) { SQ.logError(e); } };
   W.payChips = function (r, rupees) {
+    if (!W.LEGACY) return null;
     var chips = [];
     if (r && r.paid) chips.push(h('span.rw', '+' + r.paid + ' 🛡 ' + SQ.word('shard') + (r.paid > 1 ? 's' : '')));
     else if (r && r.banked) chips.push(h('span.rw', '+' + r.banked + ' 🛡 saved for tomorrow'));
@@ -409,9 +424,9 @@
   W.start = function () {
     var f = FW(); if (!f || tracker) return;
     W.ensureApp();
-    try { if (f.migrateApp) f.migrateApp(APP, { rupees: 0, tokens: 0, owned: [] }); } catch (e) { SQ.logError(e); }
+    if (W.LEGACY) try { if (f.migrateApp) f.migrateApp(APP, { rupees: 0, tokens: 0, owned: [] }); } catch (e) { SQ.logError(e); }
     try { tracker = f.startTracker(APP, { isLearning: W.isLearning, isRepeat: W.isRepeat }); } catch (e) { SQ.logError(e); }
-    try { if (f.releaseBanked) f.releaseBanked(APP); } catch (e) { SQ.logError(e); }
+    if (W.LEGACY) try { if (f.releaseBanked) f.releaseBanked(APP); } catch (e) { SQ.logError(e); }
     window.addEventListener('pagehide', function () { try { if (tracker && tracker.stop) tracker.stop(); } catch (e) {} });
     // input inside a sandboxed lab frame arrives as a message: count it as activity
     window.addEventListener('message', function (ev) { if (ev && ev.data && ev.data.sqPoke) W.poke('frame'); });
@@ -431,13 +446,17 @@
     }
     el.appendChild(h('button.tb-todaychip', { 'aria-label': 'Today', onclick: function () { SQ.go('today'); } }, '⏱ Today'));
   };
+  /** wallet 1.5 has a tokens-only counter (and mountNextUp); on 1.4.1 his counter shows the old Triforce + rupees, so it
+   *  stays hidden for him (the grown-up / view-only badge still shows). */
+  W.tokensOnly = function () { var f = FW(); return !!(f && (f.TOKENS_ONLY === true || typeof f.mountNextUp === 'function')); };
   W.mountCounter = function (el) {
     var f = FW();
+    if (f && !W.LEGACY && !W.tokensOnly() && !(f.player && f.player.mode && f.player.mode() !== 'kid')) return;
     if (!f) { el.appendChild(h('span.tb-fallback', '🛡')); return; }
     if (counter && counter.skin !== W.skin()) { try { counter.api.destroy(); } catch (e) {} counter = null; }
     if (!counter) {
       var holder = h('span.tb-counter');
-      try { counter = { skin: W.skin(), holder: holder, api: f.mountCounter(holder, { app: APP, skin: W.skin(), onOpen: function () { SQ.audio.sfx('select'); SQ.go('treasure'); } }) }; } catch (e) { SQ.logError(e); return; }
+      try { counter = { skin: W.skin(), holder: holder, api: f.mountCounter(holder, { app: APP, skin: W.skin(), onOpen: function () { SQ.audio.sfx('select'); SQ.go(W.LEGACY ? 'treasure' : 'rewards'); } }) }; } catch (e) { SQ.logError(e); return; }
     }
     el.appendChild(counter.holder);
     try { counter.api.update(); } catch (e) {}
@@ -450,7 +469,7 @@
   W.mountParent = function (el) { var f = FW(); if (!f) return null; return f.mountParent(el, { app: APP, skin: W.skin() }); };
   W.mountTimeToday = function (el) { var f = FW(); if (!f || typeof f.mountTimeToday !== 'function') return null; try { return f.mountTimeToday(el, { app: APP, skin: W.skin() }); } catch (e) { SQ.logError(e); return null; } };
   W.applyEquipped = function () {
-    var f = FW(); if (!f || W._unsub || !f.applyEquipped) return;
+    var f = FW(); if (!W.LEGACY || !f || W._unsub || !f.applyEquipped) return;
     try {
       W._unsub = f.applyEquipped({
         setBackground: function (item) { W.equippedBg = item ? (item.image || null) : null; W.equippedBgTall = item ? (item.portrait || null) : null; if (SQ.current() && SQ.current().name === 'home') SQ.setScene('home'); },
@@ -465,7 +484,7 @@
   W.tokenRule = function () {
     var f = FW(), t = {}; try { if (f && f.timeToday) t = f.timeToday() || {}; } catch (e) {}
     var s = 'Every ' + (t.perMinutes || 10) + ' minutes = 1 🪙 (up to ' + (t.dailyMax || 6) + ' a day).';
-    if (t.missedRule) s += ' Under ' + (t.missedGoal || 20) + ' minutes in a day: −' + (t.missedTake || 2) + ' 🪙.';
+    if (W.LEGACY && t.missedRule) s += ' Under ' + (t.missedGoal || 20) + ' minutes in a day: −' + (t.missedTake || 2) + ' 🪙.';
     return s;
   };
 
@@ -493,7 +512,7 @@
   W.found = function (id) { return !!(SQ.P && SQ.P.secrets.found[id]); };
   W.foundCount = function () { return SQ.P ? Object.keys(SQ.P.secrets.found).filter(function (k) { return W.SECRETS.some(function (s) { return s.id === k; }); }).length : 0; };
   W.secret = function (id) {
-    if (!SQ.P || W.found(id) || noPay()) return false;
+    if (!W.LEGACY || !SQ.P || W.found(id) || noPay()) return false;
     var s = W.SECRETS.filter(function (x) { return x.id === id; })[0]; if (!s) return false;
     SQ.P.secrets.found[id] = new Date(SQ.now()).toISOString(); SQ.save();
     rec('secret', { id: id });
@@ -778,7 +797,7 @@
     '🔒': 'lock', '🏠': 'home', '🔁': 'loop', '↻': 'retry', '⏱': 'timer', '🎯': 'target', '👀': 'eye', '🤫': 'hush', '⭐': 'star', '★': 'star',
     '😕': 'sad', '🙂': 'ok', '😃': 'happy', '🎤': 'mic', '⌨': 'keyboard', '🥋': 'belt', '🧭': 'compass', '🤔': 'why', '🫱': 'handR', '🫲': 'handL',
     '⬆': 'up', '⬇': 'down', '↗': 'upright', '↘': 'downright', '🎵': 'note', '🎶': 'notes', '♪': 'note', '🗺': 'map', '🕷': 'spider', '🔔': 'bell',
-    '🔤': 'abc', '✨': 'sparkle', '🌲': 'pine', '🦉': 'owl', '💎': 'gem', '🔌': 'usb', '⏸': 'stop', '✏': 'pencil', '🎸': 'guitar', '🛒': 'cart', '⋯': 'dots', '←': 'back', '♩': 'note', '🪙': 'coin', '🛡': 'shield', '🏰': 'castle', '🔎': 'search', '🔍': 'search', '🚩': 'flag', '⚔': 'swords', '🔑': 'key', '🤖': 'robot', '✉': 'mail', '→': 'arrowr', '○': 'circle', '●': 'dot', '▣': 'qr', '☆': 'starO', '♡': 'heartO', '⌫': 'back', '↶': 'retry', '📜': 'scroll', '📝': 'scroll', '📒': 'scroll', '📋': 'scroll', '📄': 'scroll', '📕': 'book', '📰': 'scroll', '📚': 'book', '📁': 'folder', '🗃': 'box', '🗄': 'box', '🧰': 'box', '📦': 'box', '💾': 'disk', '🕵': 'person', '👤': 'person', '🧑': 'person', '🧒': 'person', '👥': 'person', '🙅': 'hand', '🧙': 'wand', '🍼': 'person', '⏳': 'timer', '⏰': 'timer', '📅': 'calendar', '✋': 'hand', '⛔': 'noentry', '🚫': 'noentry', '🙈': 'eye2', '👁': 'eye2', '👂': 'ear', '📱': 'phone', '📲': 'phone', '📞': 'phone', '☎': 'phone', '📡': 'phone', '📶': 'phone', '🧹': 'broom', '🧽': 'sponge', '🔗': 'link', '⛓': 'link', '⚠': 'warn', '🚨': 'warn', '❗': 'warn', '❓': 'question', '❔': 'question', '🧪': 'flask', '🧮': 'flask', '📨': 'mail', '📬': 'mail', '📮': 'mail', '💬': 'chat', '🔏': 'lock', '🔐': 'lock', '🔓': 'unlock', '🎩': 'hat', '🌀': 'loop', '🔄': 'loop', '🌍': 'globe', '🌐': 'globe', '🎨': 'palette', '🔢': 'abc', '🔠': 'abc', '🔡': 'abc', '🧩': 'puzzle', '🦇': 'monster', '🐝': 'monster', '🐞': 'monster', '🪲': 'monster', '👻': 'monster', '👹': 'monster', '🍪': 'cookie', '🗑': 'trash', '⚡': 'bolt', '🗝': 'key', '🌳': 'tree', '🌿': 'leaf', '🌻': 'flower', '🩹': 'patch', '🔨': 'hammer', '🚪': 'door', '🏆': 'trophy', '❤': 'heart', '📌': 'pin', '📍': 'pin', '🛂': 'idcard', '🪪': 'idcard', '🚀': 'rocket', '📹': 'camera', '📺': 'tv', '📷': 'camera', '🎮': 'gamepad', '✂': 'scissors', '📣': 'megaphone', '📢': 'megaphone', '📈': 'chart', '📊': 'chart', '🏪': 'shop', '🏦': 'castle', '🏤': 'mail', '🎁': 'gift', '🤝': 'hand', '✅': 'check', '✖': 'xmark', '🎲': 'dice', '🌮': 'smile', '🐶': 'smile', '🧂': 'salt', '🗜': 'zip', '🔈': 'speakerlow', '💼': 'briefcase', '😀': 'smile', '😊': 'smile', '📏': 'ruler', '↕': 'down', '🐱': 'cat', '🏷': 'tag', '🪧': 'sign', '💰': 'money', '👉': 'point', '🪜': 'ladder', '🙏': 'pray', '👑': 'crown', '🐟': 'fish', '🪨': 'rock', '🗡': 'dagger', '🟢': 'ok', '🔮': 'gem', '🖥': 'tv', '🪝': 'hook', '⛩': 'gate', '🎭': 'person', '🧱': 'castle', '🏮': 'bulb', '☁': 'globe', '👀': 'eye',
+    '🔤': 'abc', '✨': 'sparkle', '🌲': 'pine', '🦉': 'owl', '💎': 'gem', '🔌': 'usb', '⏸': 'stop', '✏': 'pencil', '🎸': 'guitar', '🛒': 'cart', '⋯': 'dots', '←': 'back', '♩': 'note', '🪙': 'coin', '🛡': 'shield', '🏰': 'castle', '🔎': 'search', '🔍': 'search', '🚩': 'flag', '⚔': 'swords', '🔑': 'key', '🤖': 'robot', '✉': 'mail', '📂': 'folder', '→': 'arrowr', '○': 'circle', '●': 'dot', '▣': 'qr', '☆': 'starO', '♡': 'heartO', '⌫': 'back', '↶': 'retry', '📜': 'scroll', '📝': 'scroll', '📒': 'scroll', '📋': 'scroll', '📄': 'scroll', '📕': 'book', '📰': 'scroll', '📚': 'book', '📁': 'folder', '🗃': 'box', '🗄': 'box', '🧰': 'box', '📦': 'box', '💾': 'disk', '🕵': 'person', '👤': 'person', '🧑': 'person', '🧒': 'person', '👥': 'person', '🙅': 'hand', '🧙': 'wand', '🍼': 'person', '⏳': 'timer', '⏰': 'timer', '📅': 'calendar', '✋': 'hand', '⛔': 'noentry', '🚫': 'noentry', '🙈': 'eye2', '👁': 'eye2', '👂': 'ear', '📱': 'phone', '📲': 'phone', '📞': 'phone', '☎': 'phone', '📡': 'phone', '📶': 'phone', '🧹': 'broom', '🧽': 'sponge', '🔗': 'link', '⛓': 'link', '⚠': 'warn', '🚨': 'warn', '❗': 'warn', '❓': 'question', '❔': 'question', '🧪': 'flask', '🧮': 'flask', '📨': 'mail', '📬': 'mail', '📮': 'mail', '💬': 'chat', '🔏': 'lock', '🔐': 'lock', '🔓': 'unlock', '🎩': 'hat', '🌀': 'loop', '🔄': 'loop', '🌍': 'globe', '🌐': 'globe', '🎨': 'palette', '🔢': 'abc', '🔠': 'abc', '🔡': 'abc', '🧩': 'puzzle', '🦇': 'monster', '🐝': 'monster', '🐞': 'monster', '🪲': 'monster', '👻': 'monster', '👹': 'monster', '🍪': 'cookie', '🗑': 'trash', '⚡': 'bolt', '🗝': 'key', '🌳': 'tree', '🌿': 'leaf', '🌻': 'flower', '🩹': 'patch', '🔨': 'hammer', '🚪': 'door', '🏆': 'trophy', '❤': 'heart', '📌': 'pin', '📍': 'pin', '🛂': 'idcard', '🪪': 'idcard', '🚀': 'rocket', '📹': 'camera', '📺': 'tv', '📷': 'camera', '🎮': 'gamepad', '✂': 'scissors', '📣': 'megaphone', '📢': 'megaphone', '📈': 'chart', '📊': 'chart', '🏪': 'shop', '🏦': 'castle', '🏤': 'mail', '🎁': 'gift', '🤝': 'hand', '✅': 'check', '✖': 'xmark', '🎲': 'dice', '🌮': 'smile', '🐶': 'smile', '🧂': 'salt', '🗜': 'zip', '🔈': 'speakerlow', '💼': 'briefcase', '😀': 'smile', '😊': 'smile', '📏': 'ruler', '↕': 'down', '🐱': 'cat', '🏷': 'tag', '🪧': 'sign', '💰': 'money', '👉': 'point', '🪜': 'ladder', '🙏': 'pray', '👑': 'crown', '🐟': 'fish', '🪨': 'rock', '🗡': 'dagger', '🟢': 'ok', '🔮': 'gem', '🖥': 'tv', '🪝': 'hook', '⛩': 'gate', '🎭': 'person', '🧱': 'castle', '🏮': 'bulb', '☁': 'globe', '👀': 'eye',
   };
   SQ.ICON_MAP = MAP;
   var keys = Object.keys(MAP).sort(function (a, b) { return b.length - a.length; });
@@ -1152,6 +1171,7 @@
   function reloadSoon() { setTimeout(function () { try { window.location.reload(); } catch (e) {} }, 60); }
   /** top-bar badge: the module turns the today chip + counter into "👤 Grown-up"; we add one only for the fallback / view mode */
   PL.badge = function () {
+    if (FWP()) return null; // the wallet's counter shows the grown-up / view-only badge
     if (SQ.isView()) return h('span.tb-player.view', { title: 'His run, view only on this device.' }, '👁 View only');
     if (SQ.isGP() && !FWP()) return h('button.tb-player', { 'data-key': 'player', title: 'Grown-up player is on. Tap to switch back.', onclick: function () { PL.switchTo('kid'); } }, '👤 Grown-up');
     return null;
@@ -1200,7 +1220,8 @@
   R.hasKey = function () { return !!rawKey(); };
   function local() { return SQ.store.get(SQ.KEYS.local, {}) || {}; }
   /** a grown-up switched it on, a key exists, and we are online outside the preview */
-  R.enabled = function () { return !window.SQ_PREVIEW && !!local().realAI && R.hasKey() && (typeof navigator === 'undefined' || navigator.onLine !== false); };
+  R.ON = false; // v2: dropped from the simplified app (kept in source)
+  R.enabled = function () { return R.ON && !window.SQ_PREVIEW && !!local().realAI && R.hasKey() && (typeof navigator === 'undefined' || navigator.onLine !== false); };
   function usage() { var u = SQ.store.get(USAGE, null); var d = SQ.dayNow ? SQ.dayNow() : new Date().toISOString().slice(0, 10); if (!u || u.day !== d) u = { day: d, n: 0 }; return u; }
   R.left = function () { return Math.max(0, R.CAP - usage().n); };
   /** strip personal details before anything leaves the device */
@@ -1261,7 +1282,8 @@
     cache = C.units.map(function (cu, i) {
       var d = DATA[cu.id] || {};
       var realm = (C.realms.filter(function (r) { return r.units.indexOf(cu.id) >= 0; })[0]) || {};
-      return { id: cu.id, n: i + 1, title: d.title || cu.title, short: d.short || cu.title, ican: d.ican || '', mentor: cu.mentor, place: cu.place, boss: cu.boss,
+      var kidTitle = SQ.path && SQ.path.TITLE[cu.id];
+      return { id: cu.id, n: i + 1, title: kidTitle || d.title || cu.title, short: kidTitle || d.short || cu.title, contentTitle: d.title || cu.title, ican: d.ican || '', mentor: cu.mentor, place: cu.place, boss: cu.boss,
         realm: realm.id, realmName: realm.name, attacks: cu.attacks || [], tiers: d.tiers || {}, grownups: d.grownups || null, icon: ICON[cu.id] || ('u_' + cu.id), ready: !!d.tiers };
     });
     return cache;
@@ -1593,7 +1615,7 @@
 
   // ---------- one unit: its three levels ----------
   SQ.screens.unit = function (p) {
-    var u = U.get(p.id); if (!u) return SQ.screens.units();
+    var u = U.get(p.id); if (!u) return SQ.fallbackScreen();
     var t = curTier(u), nx = U.next(u.id, t);
     var rows = U.TIERS.map(function (tt) {
       var st = U.status(u.id, tt), n2 = U.next(u.id, tt);
@@ -1610,7 +1632,7 @@
 
   // ---------- one level: stepping stones + the next step ----------
   SQ.screens.level = function (p) {
-    var u = U.get(p.id), t = p.tier || 'explorer'; if (!u) return SQ.screens.units();
+    var u = U.get(p.id), t = p.tier || 'explorer'; if (!u) return SQ.fallbackScreen();
     var T2 = U.tier(u, t), st = U.status(u.id, t), nx = U.next(u.id, t), s = U.st(u.id, t);
     var stones = h('div.stones.levelstones', U.stones(u.id, t).map(function (x, i) { var cur = x[0] === nx || (nx === 'reteach' && x[0] === 'learn'); return h('span.stone' + (x[1] ? '.done' : cur ? '.here' : ''), { title: U.STEP_WORD[x[0]] }, [h('span.sicon', x[1] ? '✓' : U.STEP_ICON[x[0]]), h('span.slabel', U.STEP_WORD[x[0]])]); }));
     var main, extra = null, say;
@@ -1639,7 +1661,7 @@
 
   // ---------- story + how it works (I do); alt = re-teach with a different representation ----------
   SQ.screens.learn = function (p) {
-    var u = U.get(p.id), t = p.tier, T2 = U.tier(u, t); if (!T2) return SQ.screens.units();
+    var u = U.get(p.id), t = p.tier, T2 = U.tier(u, t); if (!T2) return SQ.fallbackScreen();
     var cards = [];
     if (p.alt) (T2.alt || []).forEach(function (c) { cards.push({ kind: 'how', c: c }); });
     else { cards.push({ kind: 'story' }); (T2.how || []).forEach(function (c) { cards.push({ kind: 'how', c: c }); }); }
@@ -1650,8 +1672,9 @@
     function next() {
       if (!last) { SQ.go('learn', { id: u.id, tier: t, alt: p.alt, k: k + 1 }, { replace: true }); return; }
       var w = U.stw(u.id, t);
-      if (p.alt) { delete w.reteach; w.retaught = (w.retaught || 0) + 1; SQ.save(); SQ.go('quiz', { id: u.id, tier: t, mode: 'check' }, { replace: true }); return; }
+      if (p.alt) { delete w.reteach; w.retaught = (w.retaught || 0) + 1; SQ.save(); if (SQ.todayPath.active()) { SQ.todayPath.next(); return; } SQ.go('quiz', { id: u.id, tier: t, mode: 'check' }, { replace: true }); return; }
       if (!w.learned) { w.learned = new Date(SQ.now()).toISOString(); SQ.save(); }
+      if (SQ.todayPath.active() && !p.review) { SQ.todayPath.next(); return; }
       if (p.review) { SQ.back(); return; }
       SQ.go('lab', { id: u.id, tier: t, phase: 'break' }, { replace: true });
     }
@@ -1668,7 +1691,7 @@
   // ---------- quizzes: pre (test out), try (you do, with help), check (exit) ----------
   var MODE = { pre: { n: 5, why: true, transfer: true, title: '🎯 Quick check' }, try: { n: 3, core: true, title: '✋ Try it' }, check: { n: 5, why: true, transfer: true, title: '✔ Exit check' }, review: { n: 5, why: true, transfer: true, title: '↻ Review' } };
   SQ.screens.quiz = function (p) {
-    var u = U.get(p.id), t = p.tier, T2 = U.tier(u, t), m = MODE[p.mode] || MODE.check; if (!T2) return SQ.screens.units();
+    var u = U.get(p.id), t = p.tier, T2 = U.tier(u, t), m = MODE[p.mode] || MODE.check; if (!T2) return SQ.fallbackScreen();
     var qs = p.qs || U.pick(u, t, m.n, { withWhy: m.why, withTransfer: m.transfer, coreOnly: m.core });
     if (!p.qs) { U.markSeen(u.id, t, qs.map(function (q) { return q.id; })); SQ.save(); }
     var i = p.i || 0, res = p.res || [];
@@ -1683,6 +1706,7 @@
     setTimeout(function () {
       SQ.ask.run(host, qs[i], { mode: p.mode, mentor: u.mentor, reminder: reminder }).then(function (r) {
         SQ.P.stats.answers++; if (r.correct) SQ.P.stats.correct++;
+        if (graded && p.mode !== 'review') { if (!r.firstTry) SQ.missed.add(u.id, t, qs[i].id); else if (r.correct) SQ.missed.remove(qs[i].id); }
         if (r.correct && graded && p.mode !== 'review' && !U.st(u.id, t).graduated) SQ.wallet.rupeesOnce('q:' + qs[i].id, 1, 'New right answers');
         var r2 = res.concat([r]);
         if (i + 1 < qs.length) SQ.go('quiz', { id: u.id, tier: t, mode: p.mode, qs: qs, i: i + 1, res: r2 }, { replace: true });
@@ -1710,7 +1734,7 @@
     SQ.go('quizDone', { id: u.id, tier: t }, { replace: true });
   }
   SQ.screens.quizDone = function (p) {
-    var r = SQ.lastQuiz; if (!r || r.u.id !== p.id) return SQ.screens.level(p);
+    var r = SQ.lastQuiz; if (!r || r.u.id !== p.id) return SQ.fallbackScreen(p);
     var u = r.u, t = r.t, title, say, primary;
     if (r.mode === 'pre') {
       title = r.passed ? 'You tested out! 🎓' : r.right + ' of ' + r.total + ' right';
@@ -1722,6 +1746,14 @@
       say = r.passed ? 'Memory checks come back in 1, 3 and 7 days.' : 'So close! Let\'s see it another way, then try fresh questions.';
       primary = r.passed ? ['⚔ Boss battle', function () { U.open(u.id, t, 'boss'); }] : ['💡 Another way', function () { U.open(u.id, t, 'reteach'); }];
     } else { title = 'Review done'; say = 'Review is practice: no rewards.'; primary = ['◀ Back', function () { SQ.go('level', { id: u.id, tier: t }, { replace: true }); }]; }
+    // v2: his steps come through Today (no boss battle or old level page after a check)
+    if ((SQ.todayPath.active() || !SQ.isGP()) && (r.mode === 'try' || r.mode === 'check')) {
+      if (r.mode === 'try') { title = 'Nice work!'; say = 'That\'s today\'s lesson. Next time: a real attack and the exit check.'; }
+      else if (!r.passed) say = 'So close! Next time we\'ll see it another way, then try fresh questions.';
+      else say = 'Memory checks come back in 1, 3 and 7 days, in Review.';
+      primary = SQ.todayPath.active() ? ['Next ▶', function () { SQ.todayPath.next(); }] : ['🏠 Home', function () { SQ.home(); }];
+    }
+    else if (!SQ.isGP()) primary = ['🏠 Home', function () { SQ.home(); }];
     var el = h('div.card.center.done', [
       h('div.stars', starsFor(r)),
       h('h1.title', title), SQ.say(u.mentor, say),
@@ -1740,7 +1772,7 @@
 
   // ---------- keep it safe: pick the good habits ----------
   SQ.screens.keep = function (p) {
-    var u = U.get(p.id), t = p.tier, T2 = U.tier(u, t); if (!T2 || !T2.keep) return SQ.screens.level(p);
+    var u = U.get(p.id), t = p.tier, T2 = U.tier(u, t); if (!T2 || !T2.keep) return SQ.fallbackScreen(p);
     var K = T2.keep, opts = SQ.shuffle(K.good.map(function (g) { return { s: g, good: true }; }).concat(K.bad.map(function (b) { return { s: b, good: false }; })));
     var sel = {}, done = false;
     var list = h('div.keeplist', { 'data-list': '1' }, opts.map(function (o, i) {
@@ -1750,14 +1782,14 @@
     var msg = h('p.reason', { hidden: true });
     var tries = 0;
     var go = h('button.btn.primary.big', { onclick: function () {
-      if (done) { SQ.go('real', { id: u.id, tier: t }, { replace: true }); return; }
+      if (done) { if (SQ.todayPath.active()) { SQ.todayPath.next(); return; } SQ.go('real', { id: u.id, tier: t }, { replace: true }); return; }
       var ok = opts.every(function (o, i) { return !!sel[i] === o.good; });
       tries++;
       if (ok || tries >= 2) {
         done = true; opts.forEach(function (o) { o.b.classList.toggle('reveal', o.good); o.b.classList.toggle('bad', !o.good); o.b.disabled = true; });
         msg.hidden = false; msg.className = 'reason good'; msg.textContent = ok ? 'Yes! Those habits keep it safe every week.' : 'Here are the good habits. Good ones stay; bad ones go.';
         var w = U.stw(u.id, t); if (!w.keep) { w.keep = new Date(SQ.now()).toISOString(); SQ.save(); }
-        go.textContent = '📰 Real world ▶'; SQ.audio.sfx(ok ? 'correct' : 'page');
+        go.textContent = SQ.todayPath.active() ? 'Next ▶' : '📰 Real world ▶'; SQ.audio.sfx(ok ? 'correct' : 'page');
       } else { msg.hidden = false; msg.className = 'reason'; msg.textContent = 'Not quite. Pick every good habit, and no bad ones.'; SQ.audio.sfx('wrong'); }
     } }, '✔ Check');
     var el = h('div.card.center.lesson', [h('div.chip', '🧹 Keep it safe'), SQ.say(u.mentor, K.say), h('p.q', T(K.q, u)), list, msg, h('div.actions', [go])]);
@@ -1799,14 +1831,14 @@
     ]);
   };
   SQ.screens.real = function (p) {
-    var u = U.get(p.id), t = p.tier; if (!u) return SQ.screens.units();
+    var u = U.get(p.id), t = p.tier; if (!u) return SQ.fallbackScreen();
     var inc = U.incidentsFor(u, t), deep = t !== 'explorer';
     var cards = inc.ids.slice(0, deep ? 2 : 1).map(function (id) { return SQ.incidentCard(id, t, u); }).filter(Boolean);
     var el = h('div.card.center.lesson.realcard', [
       h('div.chip', '📰 Real world' + (inc.attack ? ' · ' + inc.attack.attack : '')),
       h('div.cards', cards),
       inc.attack ? h('div.stopit', [h('p.say.small', h('b', '🛡 What would have stopped it?')), h('p.say.small', inc.attack.defense)]) : null,
-      h('div.actions', [h('button.btn.primary.big', { onclick: function () { var w = U.stw(u.id, t); if (!w.real) { w.real = new Date(SQ.now()).toISOString(); SQ.save(); } SQ.go('quiz', { id: u.id, tier: t, mode: 'check' }, { replace: true }); } }, '✔ Exit check ▶')]),
+      h('div.actions', [h('button.btn.primary.big', { onclick: function () { var w = U.stw(u.id, t); if (!w.real) { w.real = new Date(SQ.now()).toISOString(); SQ.save(); } if (SQ.todayPath.active()) { SQ.todayPath.next(); return; } SQ.go('quiz', { id: u.id, tier: t, mode: 'check' }, { replace: true }); } }, SQ.todayPath.active() ? 'Next ▶' : '✔ Exit check ▶')]),
     ]);
     return { el: el, title: u.short + ' · Real world', bg: unitBg(u), music: null, learning: true };
   };
@@ -1814,7 +1846,7 @@
   // ---------- memory checks: interleaved across every due level ----------
   SQ.screens.memory = function (p) {
     var due = p.due || U.dueMemory().slice(0, 4);
-    if (!due.length) return { el: h('div.card.center', [h('h1.title', 'No memory checks today'), SQ.say('navi', 'Come back tomorrow!'), h('div.actions', [h('button.btn.primary.big', { onclick: function () { SQ.home(); } }, '🏠 Home')])]), title: 'Memory check', bg: 'temple_of_time' };
+    if (!due.length) return { el: h('div.card.center', [h('h1.title', 'No memory checks today'), SQ.say('navi', 'Come back tomorrow!'), h('div.actions', [SQ.missed.list().length || U.dueMemory().length ? h('button.btn.primary.big', { onclick: function () { SQ.go('review', {}, { replace: true }); } }, '◀ Review') : h('button.btn.primary.big', { onclick: function () { SQ.home(); } }, '🏠 Home')])]), title: 'Memory check', bg: 'temple_of_time' };
     var qs = p.qs;
     if (!qs) { qs = []; due.forEach(function (d) { U.pick(d.unit, d.tier, 3, {}).forEach(function (q) { qs.push({ q: q, uid: d.unit.id, tier: d.tier }); }); }); qs = SQ.shuffle(qs); }
     var i = p.i || 0, res = p.res || [];
@@ -1827,6 +1859,7 @@
     ]);
     setTimeout(function () {
       SQ.ask.run(host, cur.q, { mode: 'mem', mentor: u.mentor, reminder: (U.tier(u, cur.tier).how || [])[0] }).then(function (r) {
+        if (!r.firstTry) SQ.missed.add(cur.uid, cur.tier, cur.q.id); else if (r.correct) SQ.missed.remove(cur.q.id);
         var r2 = res.concat([{ correct: r.correct, uid: cur.uid, tier: cur.tier }]);
         if (i + 1 < qs.length) SQ.go('memory', { due: due, qs: qs, i: i + 1, res: r2 }, { replace: true });
         else finishMemory(due, r2);
@@ -2089,6 +2122,7 @@
       },
     };
     function next() {
+      if (SQ.todayPath && SQ.todayPath.active() && !p.review) { SQ.todayPath.next(); return; }
       if (p.review) { if (phase === 'break') SQ.go('lab', { id: u.id, tier: t, phase: 'fix', review: true }, { replace: true }); else SQ.back(); return; }
       if (phase === 'break') SQ.go('lab', { id: u.id, tier: t, phase: 'fix' }, { replace: true });
       else SQ.go('quiz', { id: u.id, tier: t, mode: 'try' }, { replace: true });
@@ -3866,7 +3900,7 @@
     return { el: el, title: 'Case Files', bg: 'watch_tower', music: 'shadow', learning: false, list: true };
   };
   SQ.screens.caseFile = function (p) {
-    var c = CASES.filter(function (x) { return x.id === p.id; })[0]; if (!c) return SQ.screens.cases();
+    var c = CASES.filter(function (x) { return x.id === p.id; })[0]; if (!c) return SQ.fallbackScreen();
     var step = p.step || 0, res = p.res || { order: null, breaker: null, failed: null };
     var host = h('div.qhost'), f = (SQ.INCIDENTS || {})[c.incident];
     var titles = ['📖 The story', '⛓ Put the attack in order', '🛡 Break it earliest', '🔍 Which control failed?'];
@@ -3895,7 +3929,7 @@
     if (score >= 2) { if (!g.cases[c.id]) g.cases[c.id] = new Date(SQ.now()).toISOString(); chips = SQ.wallet.payChips(SQ.wallet.earnOnce('case:' + c.id, 1, 'Case File: ' + c.title), SQ.wallet.rupeesOnce('case:' + c.id, 10, 'Case File')); }
     SQ.save();
     var el = h('div.card.center.done', [h('div.stars', SQ.starsFor({ mode: 'check', passed: score >= 2, right: score + 2 })), h('h1.title', score >= 2 ? 'Case solved! 🔎' : score + ' of 3 — case reopened'), SQ.say('impa', score >= 2 ? 'Great detective work. Every chain has an early weak link.' : 'Good try. Read the story again and look for the first step.'), chips,
-      h('div.actions', [h('button.btn.primary.big', { onclick: function () { SQ.go('cases', {}, { replace: true }); } }, '🔎 More cases'), score >= 2 ? null : h('button.btn', { onclick: function () { SQ.go('caseFile', { id: c.id }, { replace: true }); } }, '↻ Try again')])]);
+      h('div.actions', SQ.todayPath && SQ.todayPath.active() ? [h('button.btn.primary.big', { onclick: function () { SQ.todayPath.next(); } }, 'Next ▶')] : [h('button.btn.primary.big', { onclick: function () { SQ.go('cases', {}, { replace: true }); } }, '🔎 More cases'), score >= 2 ? null : h('button.btn', { onclick: function () { SQ.go('caseFile', { id: c.id }, { replace: true }); } }, '↻ Try again')])]);
     SQ.screens.caseDone = function () { return { el: el, title: 'Case File', bg: 'watch_tower', music: score >= 2 ? 'victory' : null, learning: false }; };
     SQ.go('caseDone', {}, { replace: true });
   }
@@ -3923,33 +3957,39 @@
     imp: { art: 'm_imp_invoice', w: 'Invoice Imp', hp: 50, speed: 55, dmg: 1, tip: 'Invoice fraud: stops with call-back bells, email seals' },
     qr: { art: 'm_qr_trap', w: 'QR Trap', hp: 60, speed: 45, dmg: 1, tip: 'QR phishing: stops with passkeys, email seals' },
   };
+  // v2: the defenses unlock with the 8 core units he is learning (two starters are always open)
   var TOW = [
     { id: 'shield', art: 'd_shield_2fa', name: '2FA shield', cost: 40, range: 170, rate: 0.9, dmg: 10, hits: ['keese', 'moblin', 'leech'], unit: 'passwords', starter: true },
     { id: 'gate', art: 'd_gate_rate', name: 'Rate-limit gate', cost: 40, range: 150, rate: 0.6, dmg: 7, hits: ['swarm', 'moblin'], unit: 'availability', starter: true, splash: 60 },
-    { id: 'passkey', art: 'd_passkey', name: 'Passkey crystal', cost: 55, range: 180, rate: 0.9, dmg: 12, hits: ['keese', 'mask', 'leech', 'qr'], unit: 'phishing' },
-    { id: 'wall', art: 'd_wall_valid', name: 'Validation wall', cost: 45, range: 140, rate: 0.8, dmg: 12, hits: ['slime'], unit: 'sqli' },
-    { id: 'charm', art: 'd_charm_escape', name: 'Escaping charm', cost: 45, range: 160, rate: 0.8, dmg: 12, hits: ['ghost'], unit: 'xss' },
-    { id: 'patch', art: 'd_patch_scroll', name: 'Patch scroll', cost: 50, range: 150, rate: 0.9, dmg: 14, hits: ['beetle', 'mimic'], unit: 'updates' },
-    { id: 'seal', art: 'd_seal_provenance', name: 'Seal of provenance', cost: 50, range: 160, rate: 0.9, dmg: 13, hits: ['mimic', 'beetle'], unit: 'cloud' },
+    { id: 'passkey', art: 'd_passkey', name: 'Passkey crystal', cost: 55, range: 180, rate: 0.9, dmg: 12, hits: ['keese', 'mask', 'leech', 'qr'], unit: 'passwords' },
+    { id: 'dmarc', art: 'd_seal_dmarc', name: 'Email seals', cost: 45, range: 170, rate: 0.85, dmg: 12, hits: ['imp', 'qr', 'keese'], unit: 'phishing' },
+    { id: 'scroll', art: 'd_scroll_recovery', name: 'Privacy scroll', cost: 45, range: 170, rate: 0.85, dmg: 12, hits: ['mask', 'qr', 'imp'], unit: 'privacy' },
+    { id: 'seal', art: 'd_seal_provenance', name: 'Seal of trust', cost: 50, range: 160, rate: 0.9, dmg: 13, hits: ['mimic', 'beetle'], unit: 'gaming' },
+    { id: 'wall', art: 'd_wall_valid', name: 'Server-check wall', cost: 45, range: 150, rate: 0.8, dmg: 12, hits: ['leech', 'slime'], unit: 'web' },
+    { id: 'bell', art: 'd_bell_callback', name: 'Call-back bell', cost: 45, range: 170, rate: 0.85, dmg: 12, hits: ['mask', 'imp'], unit: 'social' },
     { id: 'lantern', art: 'd_lantern_guard', name: 'Guard lantern', cost: 50, range: 170, rate: 0.85, dmg: 12, hits: ['wisp'], unit: 'aihelpers' },
-    { id: 'bell', art: 'd_bell_callback', name: 'Call-back bell', cost: 45, range: 170, rate: 0.85, dmg: 12, hits: ['mask', 'imp'], unit: 'tricks' },
-    { id: 'dmarc', art: 'd_seal_dmarc', name: 'Email seals', cost: 45, range: 170, rate: 0.85, dmg: 12, hits: ['imp', 'qr'], unit: 'email' },
+    { id: 'patch', art: 'd_patch_scroll', name: 'Patch scroll', cost: 50, range: 150, rate: 0.9, dmg: 14, hits: ['beetle', 'mimic'], unit: 'updates' },
     { id: 'backup', art: 'd_crystal_backup', name: 'Backup crystal', cost: 60, range: 150, rate: 1.2, dmg: 10, hits: ['curse'], unit: 'keepsafe', heal: true },
+    { id: 'charm', art: 'd_charm_escape', name: 'Escaping charm', cost: 45, range: 160, rate: 0.8, dmg: 12, hits: ['ghost'], unit: 'xss', extended: true },
   ];
   var LEVELS = [
     { name: 'The forest road', waves: [['keese', 6], ['swarm', 10], ['keese', 4, 'moblin', 2]] },
-    { name: 'Injection marsh', waves: [['slime', 6], ['slime', 4, 'keese', 4], ['moblin', 3, 'swarm', 8]] },
-    { name: 'Ghost hollow', waves: [['ghost', 6], ['ghost', 4, 'slime', 4], ['beetle', 4, 'keese', 5]] },
-    { name: 'Mail road', waves: [['imp', 5, 'qr', 3], ['leech', 6], ['mask', 4, 'imp', 4]] },
-    { name: 'Supply crates', waves: [['beetle', 5, 'mimic', 2], ['mimic', 3, 'wisp', 4], ['curse', 2, 'swarm', 10]] },
-    { name: 'The great siege', waves: [['wisp', 6, 'mask', 4], ['curse', 3, 'mimic', 3, 'ghost', 4], ['moblin', 4, 'swarm', 14, 'leech', 5]] },
+    { name: 'Phish pond', waves: [['keese', 6, 'qr', 2], ['imp', 4, 'keese', 4], ['qr', 4, 'moblin', 2]] },
+    { name: 'Mask market', waves: [['mask', 5], ['leech', 6], ['mask', 4, 'leech', 4]] },
+    { name: 'Download dunes', waves: [['mimic', 3, 'beetle', 3], ['beetle', 5], ['mimic', 4, 'swarm', 8]] },
+    { name: 'Echo tower', waves: [['wisp', 6], ['wisp', 4, 'mask', 3], ['curse', 2, 'wisp', 4]] },
+    { name: 'The great siege', waves: [['wisp', 5, 'mask', 4, 'keese', 4], ['curse', 3, 'mimic', 3, 'leech', 4], ['moblin', 4, 'swarm', 14, 'imp', 4]] },
+    { name: 'Injection marsh', extended: true, waves: [['slime', 6], ['ghost', 6], ['slime', 4, 'ghost', 4]] },
   ];
+  function extOpen() { return !!(SQ.path && SQ.path.extendedOpen()); }
+  function kidLevels() { return LEVELS.filter(function (l) { return !l.extended || extOpen(); }); }
+  function kidTowers() { return TOW.filter(function (t) { return !t.extended || extOpen(); }); }
   var PATH = [[0, 456], [150, 456], [260, 430], [340, 330], [430, 262], [520, 255], [580, 320], [620, 430], [690, 560], [760, 600], [840, 560], [880, 460], [940, 340], [1030, 282], [1120, 286], [1200, 340], [1280, 420], [1380, 450], [1520, 456], [1600, 456]]; // follows the painted road
   var PADS = [[200, 330], [200, 600], [420, 420], [560, 160], [740, 390], [640, 730], [860, 710], [860, 290], [1050, 430], [1160, 190], [1250, 580], [1420, 320]];
   function unlocked(t) { if (t.starter || SQ.isGP()) return true; var u = U.get(t.unit); return !!(u && U.st(t.unit, 'explorer').graduated); }
   function imgFor(stem) { var i = new Image(); i.src = SQ.art.newArt(stem, stem.charAt(0) === 'm' ? 128 : 128); return i; }
   SQ.screens.defense = function (p) {
-    var lv = SQ.clamp(p.level || 0, 0, LEVELS.length - 1);
+    var LV = kidLevels(), lv = SQ.clamp(p.level || 0, 0, LV.length - 1);
     var g = SQ.P.games.defense, cleared = g.cleared || (g.cleared = {});
     var canvas = h('canvas.gamecanvas', { width: 1600, height: 900, 'aria-label': 'Castle Defense board' });
     var ctx = canvas.getContext('2d');
@@ -3958,7 +3998,7 @@
     var S = { hp: 10, mana: 120, wave: -1, spawnQ: [], mons: [], towers: [], shots: [], t: 0, running: false, paused: false, demo: false, demoUsed: false, over: false, selected: null, healed: false };
     var status = h('div.gamestatus', '');
     var modeBtns = { play: h('button.on', { onclick: function () { setDemo(false); } }, '🎮 Play'), demo: h('button', { onclick: function () { setDemo(true); } }, '👀 Watch demo') };
-    var bar = h('div.towerbar', { 'data-list': '1' }, TOW.map(function (t) {
+    var bar = h('div.towerbar', { 'data-list': '1' }, kidTowers().map(function (t) {
       var open = unlocked(t);
       var b = h('button.towerbtn', { 'data-tower': t.id, disabled: !open, title: open ? t.name + ' (' + t.cost + ' magic)' : 'Graduate ' + (U.get(t.unit) ? U.get(t.unit).short : t.unit) + ' Explorer to unlock', onclick: function () { S.selected = S.selected === t.id ? null : t.id; SQ.$$('.towerbtn', bar).forEach(function (x) { x.classList.toggle('on', x.getAttribute('data-tower') === S.selected); }); } }, [h('img', { src: SQ.art.newArt(t.art, 128), alt: '' }), h('span', open ? t.name : '🔒 ' + t.name), h('small', open ? t.cost + ' ✨' : 'locked')]);
       return b;
@@ -3966,18 +4006,18 @@
     var startBtn = h('button.btn.primary.big', { 'data-key': 'wave', onclick: function () { nextWave(); } }, '▶ Start wave 1');
     var info = h('p.labnote', 'Pick a defense, then tap a round stone pad. Each defense is strongest against the attacks it stops.');
     var el = h('div.card.wide.gamecard', [
-      h('div.gamebar', [h('div.chip', '🏰 Level ' + (lv + 1) + ': ' + LEVELS[lv].name + (cleared[lv] ? ' · cleared ✔' : '')), h('div.modetoggle', { 'data-list': '1', role: 'group', 'aria-label': 'Play or watch demo' }, [modeBtns.play, modeBtns.demo]), status]),
-      canvas, bar, info, h('div.actions', [startBtn, lv < LEVELS.length - 1 && cleared[lv] ? h('button.btn', { onclick: function () { SQ.go('defense', { level: lv + 1 }, { replace: true }); } }, 'Next level ▶') : null]),
+      h('div.gamebar', [h('div.chip', '🏰 Level ' + (lv + 1) + ': ' + LV[lv].name + (cleared[lv] ? ' · cleared ✔' : '')), h('div.modetoggle', { 'data-list': '1', role: 'group', 'aria-label': 'Play or watch demo' }, [modeBtns.play, modeBtns.demo]), status]),
+      canvas, bar, info, h('div.actions', [startBtn, lv < LV.length - 1 && cleared[lv] ? h('button.btn', { onclick: function () { SQ.go('defense', { level: lv + 1 }, { replace: true }); } }, 'Next level ▶') : null]),
     ]);
     function setDemo(on) { S.demo = on; if (on) { S.demoUsed = true; SQ.demoEnter(); } else SQ.demoLeave(); modeBtns.play.classList.toggle('on', !on); modeBtns.demo.classList.toggle('on', on); el.classList.toggle('demo', on); info.textContent = on ? '👀 Demo: the castle places defenses by itself. Demo play never earns rewards.' : 'Your turn! The board stays exactly as it is.'; }
     function nextWave() {
       if (S.over) { SQ.go('defense', { level: lv }, { replace: true }); return; }
       if (S.running && S.spawnQ.length + S.mons.length) return;
       S.wave++;
-      var W = LEVELS[lv].waves[S.wave]; if (!W) return;
+      var W = LV[lv].waves[S.wave]; if (!W) return;
       for (var i = 0; i < W.length; i += 2) for (var k = 0; k < W[i + 1]; k++) S.spawnQ.push(W[i]);
       S.spawnQ = SQ.shuffle(S.spawnQ); S.nextSpawn = 0; S.running = true;
-      startBtn.textContent = '⏳ Wave ' + (S.wave + 1) + ' of ' + LEVELS[lv].waves.length; startBtn.disabled = true;
+      startBtn.textContent = '⏳ Wave ' + (S.wave + 1) + ' of ' + LV[lv].waves.length; startBtn.disabled = true;
     }
     function pathPos(d) {
       for (var i = 1; i < PATH.length; i++) { var a = PATH[i - 1], b = PATH[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= L) return [a[0] + (b[0] - a[0]) * d / L, a[1] + (b[1] - a[1]) * d / L]; d -= L; }
@@ -4027,7 +4067,7 @@
       if (S.hp <= 0 && !S.over) { S.over = true; S.running = false; startBtn.disabled = false; startBtn.textContent = '↻ Try again'; info.textContent = 'The castle fell this time. Tip: match each defense to the attacks it stops!'; }
       if (S.running && !S.spawnQ.length && !S.mons.length) {
         S.running = false;
-        if (S.wave >= LEVELS[lv].waves.length - 1) win();
+        if (S.wave >= LV[lv].waves.length - 1) win();
         else { startBtn.disabled = false; startBtn.textContent = '▶ Start wave ' + (S.wave + 2); S.mana += 40; }
       }
       status.textContent = '❤ ' + Math.max(0, S.hp) + '  ✨ ' + S.mana + '  ' + (S.demo ? '👀 demo' : '');
@@ -4048,7 +4088,7 @@
       SQ.audio.sfx('levelup');
       info.innerHTML = ''; SQ.append(info, ['🏆 Level ' + (lv + 1) + ' defended! ', S.demoUsed ? '(Demo was used: no rewards for this run.)' : '']);
       if (paidChips) info.appendChild(paidChips);
-      if (lv < LEVELS.length - 1) el.querySelector('.actions').appendChild(h('button.btn', { onclick: function () { SQ.go('defense', { level: lv + 1 }, { replace: true }); } }, 'Next level ▶'));
+      if (lv < LV.length - 1) el.querySelector('.actions').appendChild(h('button.btn', { onclick: function () { SQ.go('defense', { level: lv + 1 }, { replace: true }); } }, 'Next level ▶'));
     }
     function draw() {
       ctx.clearRect(0, 0, 1600, 900);
@@ -4073,9 +4113,9 @@
     function onKey(e) { if (e.key === ' ' && e.target === document.body) { S.paused = !S.paused; e.preventDefault(); } }
     document.addEventListener('keydown', onKey);
     SQ.defenseState = S; SQ.defensePlace = place; SQ.defenseNext = nextWave;
-    return { el: el, title: 'Castle Defense', bg: 'castle_gate', music: 'fire', learning: true, cls: 'gamescreen', cleanup: function () { alive = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); if (S.demo) SQ.demoLeave(); } };
+    return { el: el, title: 'Castle Defense', bg: 'castle_gate', music: 'fire', learning: !!(SQ.todayPath && SQ.todayPath.doneToday()), cls: 'gamescreen', cleanup: function () { alive = false; cancelAnimationFrame(raf); document.removeEventListener('keydown', onKey); if (S.demo) SQ.demoLeave(); } };
   };
-  SQ.DEFENSE = { MON: MON, TOW: TOW, LEVELS: LEVELS, unlocked: unlocked };
+  SQ.DEFENSE = { MON: MON, TOW: TOW, LEVELS: LEVELS, unlocked: unlocked, kidLevels: kidLevels, kidTowers: kidTowers };
 })();
 
 /* src/51-ctf.js */
@@ -4288,6 +4328,239 @@
   };
 })();
 
+/* src/60-path.js */
+/* Security Quest v2 — the daily path. His Home has three buttons: Today, Review and Play.
+   Today (~15 min): a story beat → a warm-up → the next step of the current core unit → its check → Done for today.
+   A core unit takes two Todays:  day 1  story & how it works → Break it → Fix it → 3-question check (hints allowed)
+                                  day 2  real incident → keep it safe → the 4-of-5 exit check (no hints; why + transfer)
+   A failed check means: next Today re-teaches it another way, then fresh questions. Memory checks (+1/+3/+7) and missed
+   questions live in Review. The teaching engine (20–23) is unchanged; this file only decides what comes next.
+   Core path: 8 units at Explorer ("Updates & backups" has two parts). Once he has mastered all of them (or for the
+   grown-up player) the path goes on: the other 11 units at Explorer, the 25 Case Files, then Defender, then White-Hat. */
+(function () {
+  'use strict';
+  var SQ = window.SQ, h = SQ.h, U = SQ.unitsApi;
+  var PATH = (SQ.path = {});
+  PATH.CORE = ['passwords', 'phishing', 'privacy', 'gaming', 'web', 'social', 'aihelpers', 'updates', 'keepsafe'];
+  PATH.TITLE = { passwords: 'Passwords & passkeys', phishing: 'Phishing & scams', privacy: 'Privacy', gaming: 'Safe downloads', web: 'How websites work', social: 'Account-takeover chains', aihelpers: 'AI tricks', updates: 'Updates & backups', keepsafe: 'Updates & backups' };
+  PATH.PART = { updates: 'part 1: updates', keepsafe: 'part 2: backups' };
+  PATH.isCore = function (uid) { return PATH.CORE.indexOf(uid) >= 0; };
+  /** the kid-facing unit number among the 8 core units */
+  PATH.coreNumber = function (uid) { var i = PATH.CORE.indexOf(uid); return i < 0 ? null : Math.min(8, i + 1); };
+  PATH.coreMastered = function () { return PATH.CORE.every(function (id) { return !!U.st(id, 'explorer').mastered; }); };
+  PATH.coreGraduated = function () { return PATH.CORE.filter(function (id) { return !!U.st(id, 'explorer').graduated; }).length; };
+  /** the rest of the curriculum: for the grown-up player, or for him once the 8 core units are mastered */
+  PATH.extendedOpen = function () { return !!(SQ.isGP && SQ.isGP()) || PATH.coreMastered(); };
+  function items() {
+    var out = PATH.CORE.map(function (id) { return { kind: 'level', uid: id, tier: 'explorer' }; });
+    if (!PATH.extendedOpen()) return out;
+    var ready = U.all().filter(function (u) { return u.ready; });
+    ready.filter(function (u) { return !PATH.isCore(u.id); }).forEach(function (u) { out.push({ kind: 'level', uid: u.id, tier: 'explorer' }); });
+    (SQ.caseList ? SQ.caseList() : []).forEach(function (c) { out.push({ kind: 'case', id: c.id }); });
+    ['defender', 'whitehat'].forEach(function (t) { ready.forEach(function (u) { out.push({ kind: 'level', uid: u.id, tier: t }); }); });
+    return out;
+  }
+  PATH.items = items;
+  function itemDone(it) { return it.kind === 'case' ? !!((SQ.P.games.cases || {})[it.id]) : !!U.st(it.uid, it.tier).graduated; }
+  PATH.current = function () { var all = items(); for (var i = 0; i < all.length; i++) if (!itemDone(all[i])) return all[i]; return null; };
+  PATH.label = function (it) {
+    if (!it) return 'Practice what you know';
+    if (it.kind === 'case') { var c = (SQ.caseList() || []).filter(function (x) { return x.id === it.id; })[0]; return 'Case File: ' + (c ? c.title : it.id); }
+    var u = U.get(it.uid); var t = PATH.TITLE[it.uid] && it.tier === 'explorer' ? PATH.TITLE[it.uid] : (u ? u.short : it.uid);
+    return t + (it.tier !== 'explorer' ? ' · ' + U.TIER_NAME[it.tier] : '');
+  };
+
+  /** a step screen opened without what it needs (e.g. a reload): the grown-up gets the old level page, he gets Home */
+  SQ.fallbackScreen = function (p) {
+    if (SQ.isGP && SQ.isGP()) return p && p.id && U.get(p.id) ? SQ.screens.level(p) : SQ.screens.units();
+    setTimeout(function () { SQ.home(); }, 0);
+    return { el: h('div.card'), title: 'Security Quest', learning: false };
+  };
+  // ---------- missed questions (kept for Review; removed once answered right on the first try) ----------
+  var M = (SQ.missed = {});
+  function mlist() { return SQ.P.missed || (SQ.P.missed = []); }
+  M.add = function (uid, tier, id) { if (!id || SQ.readOnly) return; var l = mlist(); if (l.some(function (x) { return x.id === id; })) return; l.push({ uid: uid, tier: tier, id: id, at: new Date(SQ.now()).toISOString() }); while (l.length > 40) l.shift(); };
+  M.remove = function (id) { var l = mlist(), i = l.length; while (i--) if (l[i].id === id) l.splice(i, 1); };
+  M.list = function () { return mlist().filter(function (x) { return !!itemById(x.uid, x.tier, x.id); }); };
+  function itemById(uid, tier, id) { var u = U.get(uid), T = u && U.tier(u, tier); return T && (T.items || []).filter(function (q) { return q.id === id; })[0] || null; }
+  M.item = itemById;
+
+  // ---------- today's plan ----------
+  var TD = (SQ.todayPath = {});
+  var inFlow = false;
+  function rec() { var t = SQ.P.today; if (!t || t.day !== SQ.dayNow()) t = SQ.P.today = { day: SQ.dayNow(), steps: null, i: 0, done: false, extra: 0, minutes0: minutesNow() }; return t; }
+  function minutesNow() { var f = window.FamilyWallet; try { return (f && f.timeToday && f.timeToday().minutes) || 0; } catch (e) { return 0; } }
+  /** what is left of the current group of steps for one item */
+  function mainSteps(it) {
+    if (!it) return ['practice'];
+    if (it.kind === 'case') return ['case'];
+    var s = U.st(it.uid, it.tier), lab = s.lab || {}, a = [];
+    if (s.reteach) return ['reteach', 'check'];
+    if (!s.learned) a.push('learn');
+    if (!lab.break) a.push('break');
+    if (!lab.fix) a.push('fix');
+    if (!s.practiced) a.push('try');
+    if (a.length) return a; // day 1 (or what is left of it)
+    if (!s.real) a.push('real');
+    if (!s.keep) a.push('keep');
+    a.push('check'); // day 2: the 4-of-5 exit check
+    return a;
+  }
+  TD.mainSteps = mainSteps;
+  function warmItems() {
+    var out = M.list().slice(0, 2).map(function (x) { return { q: itemById(x.uid, x.tier, x.id), uid: x.uid, tier: x.tier, missed: true }; });
+    if (out.length < 2) {
+      var grads = []; U.all().forEach(function (u) { U.TIERS.forEach(function (t) { if (U.st(u.id, t).graduated) grads.push({ u: u, t: t }); }); });
+      SQ.shuffle(grads).slice(0, 2 - out.length).forEach(function (g) { var q = U.pick(g.u, g.t, 1, {})[0]; if (q) out.push({ q: q, uid: g.u.id, tier: g.t }); });
+    }
+    return out.filter(function (x) { return x.q; });
+  }
+  TD.plan = function () {
+    var t = rec();
+    if (!t.steps) {
+      var it = PATH.current();
+      t.item = it; t.steps = ['beat'].concat(warmItems().length ? ['warm'] : []).concat(mainSteps(it)).concat(['done']); t.i = 0; t.done = false;
+      SQ.save();
+    }
+    return t;
+  };
+  TD.doneToday = function () { var t = SQ.P && SQ.P.today; return !!(t && t.day === SQ.dayNow() && t.done); };
+  TD.active = function () { var t = SQ.P && SQ.P.today; return inFlow && !!(t && t.day === SQ.dayNow() && t.steps && !t.done); };
+  TD.leave = function () { inFlow = false; };
+  /** open today's current step (or the Done screen) */
+  TD.resume = function () { var t = TD.plan(); if (t.done) { SQ.go('todayDone'); return; } inFlow = true; open(t.steps[t.i], t.item); };
+  /** a step finished: go on to the next one */
+  TD.next = function () {
+    var t = TD.plan();
+    t.i = Math.min(t.i + 1, t.steps.length - 1); SQ.save();
+    inFlow = true;
+    open(t.steps[t.i], t.item, { replace: true });
+  };
+  /** after "Done for today": one more step for an eager learner (same rules, counts as learning time) */
+  TD.extra = function () {
+    var t = TD.plan(), it = PATH.current();
+    t.item = it; t.steps = ['extraBeat'].concat(mainSteps(it)).concat(['done']); t.i = 0; t.done = false; t.extra = (t.extra || 0) + 1; SQ.save();
+    TD.resume();
+  };
+  function open(step, it, opts) {
+    var o = opts || {}, p = it && it.kind === 'level' ? { id: it.uid, tier: it.tier } : {};
+    if (step === 'beat' || step === 'extraBeat') SQ.go('todayBeat', { extra: step === 'extraBeat' }, o);
+    else if (step === 'warm') SQ.go('warmup', {}, o);
+    else if (step === 'learn') SQ.go('learn', p, o);
+    else if (step === 'reteach') SQ.go('learn', { id: p.id, tier: p.tier, alt: true }, o);
+    else if (step === 'break' || step === 'fix') SQ.go('lab', { id: p.id, tier: p.tier, phase: step }, o);
+    else if (step === 'try' || step === 'check') SQ.go('quiz', { id: p.id, tier: p.tier, mode: step }, o);
+    else if (step === 'real') SQ.go('real', p, o);
+    else if (step === 'keep') SQ.go('keep', p, o);
+    else if (step === 'case') SQ.go('caseFile', { id: it.id }, o);
+    else if (step === 'practice') SQ.go('practice', {}, o);
+    else { var t = rec(); t.done = true; t.doneAt = new Date(SQ.now()).toISOString(); SQ.save(); inFlow = false; if (SQ.sync) SQ.sync.summary(); SQ.go('todayDone', {}, o); }
+  }
+  var STEP_LABEL = { beat: 'Story', extraBeat: 'Bonus', warm: 'Warm-up', learn: 'Story & how it works', reteach: 'Another way', break: 'Break it', fix: 'Fix it', try: '3-question check', real: 'Real attack', keep: 'Keep it safe', check: 'Exit check (4 of 5)', case: 'Case File', practice: 'Practice', done: 'Done!' };
+  var STEP_ICON = { beat: '📖', extraBeat: '✨', warm: '🧠', learn: '📖', reteach: '💡', break: '🔨', fix: '🧰', try: '✋', real: '📰', keep: '🧹', check: '✔', case: '🔎', practice: '🎯', done: '🎉' };
+  TD.STEP_LABEL = STEP_LABEL;
+  /** one line for the Home tile */
+  TD.summary = function () {
+    var t = SQ.P.today && SQ.P.today.day === SQ.dayNow() ? SQ.P.today : null;
+    if (t && t.done) return 'Done for today ✔';
+    var it = t && t.steps ? t.item : PATH.current();
+    var steps = t && t.steps ? t.steps : mainSteps(it);
+    var day = steps.indexOf('check') >= 0 ? (steps.indexOf('reteach') >= 0 ? 'another way + check' : 'real attack + check') : steps.indexOf('practice') >= 0 ? 'practice' : steps.indexOf('case') >= 0 ? 'case file' : 'story + labs';
+    return PATH.label(it) + ' · ' + day;
+  };
+
+  // ---------- Today hub ----------
+  SQ.screens.today = function () {
+    var t = TD.plan(), it = t.item, u = it && it.kind === 'level' ? U.get(it.uid) : null;
+    var dots = h('ol.pathsteps', t.steps.map(function (s, k) { return h('li' + (k < t.i || t.done ? '.done' : k === t.i ? '.now' : ''), [h('span.pico', STEP_ICON[s] || '•'), h('span', STEP_LABEL[s] || s)]); }));
+    var head = u ? [h('img.pathicon', { src: SQ.art.unitIcon(u, 256), alt: '' }), h('div', [h('div.chip', PATH.isCore(u.id) && it.tier === 'explorer' ? 'Unit ' + PATH.coreNumber(u.id) + ' of 8' + (PATH.PART[u.id] ? ' · ' + PATH.PART[u.id] : '') : U.TIER_NAME[it.tier]), h('h1.title', PATH.label(it))])] : [h('h1.title', PATH.label(it))];
+    var main = t.done ? h('button.btn.primary.big', { 'data-key': 'start', onclick: function () { SQ.go('todayDone'); } }, '🎉 See today')
+      : h('button.btn.primary.big', { 'data-key': 'start', onclick: function () { TD.resume(); } }, t.i > 0 ? '▶ Keep going' : '▶ Start');
+    var gpPick = SQ.isGP() ? h('button.btn', { 'data-key': 'pick', onclick: function () { SQ.go('units'); } }, '📚 Choose a lesson') : null;
+    var el = h('div.card.center.todaycard', [h('div.pathhead', head), dots, h('p.small', 'About 15 minutes.'), h('div.actions', [main, gpPick])]);
+    return { el: el, title: 'Today', bg: u ? u.place : 'kokiri', music: 'field', learning: false };
+  };
+  // ---------- a short story beat opens Today ----------
+  var BEATS = [
+    '{mentor}: Hey, {name}! A new mission waits at the castle.',
+    '{mentor}: The guards need your sharp eyes today.',
+    '{mentor}: Tricksters are testing the gates. Ready?',
+    '{mentor}: Let\'s make {world} a little safer today.',
+  ];
+  SQ.screens.todayBeat = function (p) {
+    var t = TD.plan(), it = t.item, u = it && it.kind === 'level' ? U.get(it.uid) : null, T2 = u ? U.tier(u, it.tier) : null;
+    var line = SQ.tok(BEATS[(SQ.P.stats.days || 0) % BEATS.length], { mentor: u ? u.mentor : 'navi' }).replace(/^[^:]+:\s*/, '');
+    var lines = p.extra ? ['Bonus round! One more step.', 'It still counts as learning time.'] : [line, it ? 'Today: ' + PATH.label(it) + '.' : 'Today we practice what you know.'];
+    if (!p.extra && T2 && T2.goal && !TD.mainSteps(it).some(function (s) { return s === 'check'; })) lines.push('Goal: ' + T2.goal);
+    var el = h('div.card.center.beat', [u ? h('img.beatimg', { src: SQ.art.unitIcon(u, 256), alt: '' }) : null, SQ.say(u ? u.mentor : 'navi', lines, { big: true }), h('div.actions', [h('button.btn.primary.big', { 'data-key': 'go', onclick: function () { SQ.P.stats.days = (SQ.P.stats.days || 0) + (p.extra ? 0 : 1); SQ.save(); TD.next(); } }, '▶ Let\'s go')])]);
+    return { el: el, title: 'Today', bg: u ? u.place : 'kokiri', music: 'forest', learning: true };
+  };
+  // ---------- warm-up: two quick questions from before (hints allowed, nothing graded) ----------
+  SQ.screens.warmup = function (p) {
+    var qs = p.qs || warmItems(); if (!qs.length) { setTimeout(function () { TD.next(); }, 0); return { el: h('div.card'), title: 'Warm-up', learning: true }; }
+    var i = p.i || 0, cur = qs[i], u = U.get(cur.uid), host = h('div.qhost');
+    var el = h('div.card.center.lesson.quiz', [h('div.chip', '🧠 Warm-up · ' + (i + 1) + ' of ' + qs.length), host]);
+    setTimeout(function () {
+      SQ.ask.run(host, cur.q, { mode: 'try', mentor: u.mentor, reminder: (U.tier(u, cur.tier).how || [])[0] }).then(function (r) {
+        if (cur.missed && r.firstTry && !r.hinted) { M.remove(cur.q.id); SQ.save(); }
+        if (i + 1 < qs.length) SQ.go('warmup', { qs: qs, i: i + 1 }, { replace: true }); else TD.next();
+      });
+    }, 0);
+    return { el: el, title: 'Warm-up', bg: u.place, music: null, learning: true, repeat: true };
+  };
+  // ---------- practice day (all core units graduated, waiting for memory checks): mixed questions with hints ----------
+  SQ.screens.practice = function (p) {
+    var qs = p.qs;
+    if (!qs) { qs = []; var gs = PATH.CORE.filter(function (id) { return U.st(id, 'explorer').graduated; }); SQ.shuffle(gs).slice(0, 5).forEach(function (id) { var q = U.pick(U.get(id), 'explorer', 1, {})[0]; if (q) qs.push({ q: q, uid: id, tier: 'explorer' }); }); }
+    if (!qs.length) { setTimeout(function () { TD.next(); }, 0); return { el: h('div.card'), title: 'Practice', learning: true }; }
+    var i = p.i || 0, cur = qs[i], u = U.get(cur.uid), host = h('div.qhost');
+    var el = h('div.card.center.lesson.quiz', [h('div.chip', '🎯 Practice · ' + (i + 1) + ' of ' + qs.length + ' · ' + PATH.label({ kind: 'level', uid: cur.uid, tier: cur.tier })), host]);
+    setTimeout(function () { SQ.ask.run(host, cur.q, { mode: 'try', mentor: u.mentor }).then(function () { if (i + 1 < qs.length) SQ.go('practice', { qs: qs, i: i + 1 }, { replace: true }); else TD.next(); }); }, 0);
+    return { el: el, title: 'Practice', bg: u.place, music: null, learning: true, repeat: true };
+  };
+  // ---------- Done for today: a celebration, the tokens, and "Next up" (wallet 1.5) ----------
+  SQ.screens.todayDone = function () {
+    var t = SQ.P.today || {}, f = window.FamilyWallet, td = {};
+    try { td = (f && f.timeToday && f.timeToday()) || {}; } catch (e) {}
+    var tokens = td.tokens != null ? td.tokens : null;
+    var it = PATH.current(), more = it && !SQ.readOnly;
+    var nextUp = h('div.nextup');
+    if (f && typeof f.mountNextUp === 'function') { try { f.mountNextUp(nextUp, { app: 'security', skin: SQ.wallet.skin() }); } catch (e) { SQ.logError(e); } }
+    var stats = h('div.donestats', [h('div.dstat', [h('b', String(tokens != null ? tokens : '–')), h('span', '🪙 tokens today')]), td.nextIn != null && td.tokens < (td.dailyMax || 6) ? h('div.dstat', [h('b', String(td.nextIn)), h('span', 'minutes to the next 🪙')]) : null]);
+    var el = h('div.card.center.done.todaydone', [h('div.confetti', { 'aria-hidden': 'true' }), h('div.stars', SQ.starsFor({ mode: 'try', passed: true })), h('h1.title', 'Done for today! 🎉'),
+      SQ.say('navi', SQ.isGP() ? ['Nice work, grown-up!', 'Your run earns no tokens.'] : ['Great job, ' + (SQ.P.nickname || 'hero') + '!', 'Castle Defense now counts toward tokens.']),
+      SQ.isGP() ? null : stats, nextUp,
+      h('div.actions', [h('button.btn.primary.big', { 'data-key': 'home', onclick: function () { SQ.home(); } }, '🏠 Home'), more ? h('button.btn', { 'data-key': 'extra', onclick: function () { TD.extra(); } }, '✨ One more step') : null])]);
+    return { el: el, title: 'Done for today', bg: 'temple_of_time', music: 'victory', learning: false };
+  };
+  // ---------- Review: memory checks that are due, and missed questions ----------
+  SQ.screens.review = function () {
+    var due = U.dueMemory(), miss = M.list();
+    var rows = [];
+    if (due.length) rows.push(h('button.btn.primary.big', { 'data-key': 'mem', onclick: function () { SQ.go('memory', { from: 'review' }); } }, '🧠 Memory check · ' + due.length + (due.length === 1 ? ' unit' : ' units')));
+    if (miss.length) rows.push(h('button.btn' + (due.length ? '' : '.primary') + '.big', { 'data-key': 'missed', onclick: function () { SQ.go('missedQuiz'); } }, '🔁 Missed questions · ' + miss.length));
+    var say = due.length || miss.length ? ['Quick review keeps it in your memory.', 'No hints needed. You can do it!'] : ['Nothing to review today.', 'Your memory is in great shape!'];
+    if (!rows.length) rows.push(h('button.btn.primary.big', { 'data-key': 'home', onclick: function () { SQ.home(); } }, '🏠 Home'));
+    var el = h('div.card.center.reviewcard', [h('h1.title', '🧠 Review'), SQ.say('kaepora', say), h('div.actions.col', rows)]);
+    return { el: el, title: 'Review', bg: 'temple_of_time', music: 'spirit', learning: false };
+  };
+  SQ.screens.missedQuiz = function (p) {
+    var qs = p.qs || SQ.shuffle(M.list()).slice(0, 5).map(function (x) { return { q: itemById(x.uid, x.tier, x.id), uid: x.uid, tier: x.tier }; }).filter(function (x) { return x.q; });
+    if (!qs.length) return SQ.screens.review();
+    var i = p.i || 0, cur = qs[i], u = U.get(cur.uid), host = h('div.qhost'), right = p.right || 0;
+    var el = h('div.card.center.lesson.quiz', [h('div.chip', '🔁 Missed questions · ' + (i + 1) + ' of ' + qs.length), host]);
+    setTimeout(function () {
+      SQ.ask.run(host, cur.q, { mode: 'try', mentor: u.mentor, reminder: (U.tier(u, cur.tier).how || [])[0] }).then(function (r) {
+        if (r.firstTry && !r.hinted) { M.remove(cur.q.id); right++; }
+        SQ.save();
+        if (i + 1 < qs.length) SQ.go('missedQuiz', { qs: qs, i: i + 1, right: right }, { replace: true });
+        else { SQ.toast(right ? right + ' fixed! They leave your missed list.' : 'Good practice. We\'ll try them again later.'); SQ.go('review', {}, { replace: true }); }
+      });
+    }, 0);
+    return { el: el, title: 'Missed questions', bg: 'temple_of_time', music: null, learning: true, repeat: true };
+  };
+})();
+
 /* src/69-stubs.js */
 /* Security Quest — placeholders for screens that are still being built (replaced as soon as the real module loads). */
 (function () {
@@ -4302,7 +4575,9 @@
 })();
 
 /* src/70-home.js */
-/* Security Quest — welcome, Home (Continue + 3 doors + More), More, Today, Treasure, Market, Games hub, Keys help. */
+/* Security Quest — welcome and Home. v2 Home = three big buttons: Today (the daily path), Review (memory checks and
+   missed questions) and Play (Castle Defense). The v1 screens below Home (Games hub, More, Treasure, Market, Gold
+   Skulltulas, time sheet) stay in source for the grown-up player and the LEGACY flag; the router keeps them off his screens. */
 (function () {
   'use strict';
   var SQ = window.SQ, h = SQ.h, U = SQ.unitsApi;
@@ -4322,7 +4597,7 @@
     return { el: el, title: 'Security Quest', bg: 'kokiri', music: 'forest' };
   };
 
-  SQ.screens.home = function () {
+  SQ.screens.homeV1 = function () {
     if (!SQ.P.nickname) return SQ.screens.welcome();
     var nx = U.nextOverall();
     var guide = h('img.home-navi', { src: SQ.art.portrait('navi'), alt: '' });
@@ -4339,6 +4614,36 @@
       h('button.btn.more', { 'data-key': 'more', onclick: function () { SQ.audio.sfx('select'); SQ.go('more'); } }, '⋯ More'),
     ]);
     return { el: el, title: 'Security Quest', bg: 'home', music: SQ.wallet.homeTrack || 'forest', learning: false };
+  };
+
+  SQ.screens.home = function () {
+    if (!SQ.P.nickname) return SQ.screens.welcome();
+    var TD = SQ.todayPath, due = U.dueMemory().length, miss = SQ.missed.list().length;
+    var guide = h('img.home-navi', { src: SQ.art.portrait('navi'), alt: '' });
+    var done = TD.doneToday();
+    var cleared = Object.keys((SQ.P.games.defense || {}).cleared || {}).length;
+    // wallet 1.5: once his Security path is done, "Next up" points to the next app in today's family plan
+    var nextUp = h('div.nextup.homenext'), fw = window.FamilyWallet;
+    if (done && fw && typeof fw.mountNextUp === 'function') { try { fw.mountNextUp(nextUp, { app: 'security', skin: SQ.wallet.skin() }); } catch (e) { SQ.logError(e); } }
+    var reviewSub = due || miss ? [due ? due + ' memory check' + (due > 1 ? 's' : '') : '', miss ? miss + ' missed' : ''].filter(Boolean).join(' · ') : 'Nothing due today';
+    var el = h('div.home.home3', [
+      h('div.home-hello', [guide, h('div', [h('h1.display.small', 'Security Quest'), h('p.say', SQ.isGP() ? 'Grown-up run · every level open · no rewards' : 'Hi, ' + SQ.P.nickname + '! ' + SQ.path.coreGraduated() + ' of 8 units done.')])]),
+      h('div.bigthree', [
+        h('button.tile.big3' + (done ? '.donetile' : '.primary'), { 'data-key': 'today', onclick: function () { SQ.audio.sfx('select'); SQ.go('today'); } }, [h('span.ticon', done ? '✔' : '▶'), h('span.tlabel', 'Today'), h('span.tsub', TD.summary())]),
+        h('button.tile.big3', { 'data-key': 'review', onclick: function () { SQ.audio.sfx('select'); SQ.go('review'); } }, [h('span.ticon', '🧠'), h('span.tlabel', 'Review'), h('span.tsub', reviewSub)]),
+        h('button.tile.big3', { 'data-key': 'play', onclick: function () { SQ.audio.sfx('select'); SQ.go('defense', { level: Math.min(cleared, SQ.DEFENSE ? SQ.DEFENSE.kidLevels().length - 1 : 0) }); } }, [h('span.ticon', '🏰'), h('span.tlabel', 'Play'), h('span.tsub', 'Castle Defense' + (done || SQ.isGP() ? '' : ' · counts after Today'))]),
+      ]),
+      nextUp,
+    ]);
+    return { el: el, title: 'Security Quest', bg: 'home', music: 'forest', learning: false };
+  };
+
+  /** his tokens and the grown-up's reward list (wallet 1.5 tokens-only panel), opened from the top-bar counter */
+  SQ.screens.rewards = function () {
+    var f = window.FamilyWallet, panel = h('div.fwmount'), api = null;
+    if (f && typeof f.mountWallet === 'function') { try { api = f.mountWallet(panel, { app: 'security', skin: SQ.wallet.skin(), pinCheck: SQ.wallet.pinCheck }); } catch (e) { SQ.logError(e); } }
+    var el = h('div.card.center.rewardscard', [h('h1.title', '🎁 Rewards'), api ? panel : SQ.say('navi', ['Every 10 minutes of learning earns a 🪙.', 'A grown-up sets the rewards.'])]);
+    return { el: el, title: 'Rewards', bg: 'kakariko', music: null, learning: false, cleanup: function () { try { if (api && api.destroy) api.destroy(); } catch (e) {} } };
   };
 
   SQ.screens.games = function () {
@@ -4382,7 +4687,7 @@
     return { el: el, title: 'White-hat rule', bg: 'temple_of_time', music: null, learning: false };
   };
 
-  SQ.screens.today = function () {
+  SQ.screens.timeToday = function () {
     var panel = h('div.timepanel');
     var ok = SQ.wallet.mountTimeToday(panel);
     var nx = U.nextOverall();
@@ -4413,11 +4718,13 @@
 
 /* src/80-grownups.js */
 /* Security Quest — Grown-ups corner (behind the family PIN): what each unit teaches, talking points, safety framing,
-   the mastery table, rewards (shared wallet), Family Sync, the optional real-AI mode, progress and privacy. */
+   the mastery table, Who's playing, look and sound, rewards (shared wallet), Family Sync, progress and backup.
+   (v2: everything that left his Home lives here; the real-AI tab is off with the feature.) */
 (function () {
   'use strict';
   var SQ = window.SQ, h = SQ.h, U = SQ.unitsApi;
-  var TABS = [['guide', 'Units guide'], ['mastery', 'Mastery'], ['player', 'Who\'s playing'], ['rewards', 'Rewards'], ['sync', 'Family sync'], ['ai', 'AI helper'], ['data', 'Progress & privacy']];
+  var TABS = [['guide', 'Units guide'], ['mastery', 'Mastery'], ['player', 'Who\'s playing'], ['look', 'Look & sound'], ['rewards', 'Rewards'], ['sync', 'Family sync'], ['data', 'Progress & backup']];
+  if (SQ.realAI && SQ.realAI.ON) TABS.splice(6, 0, ['ai', 'AI helper']);
   SQ.screens.parent = function (p) {
     var tab = p.tab || 'guide';
     var tabs = h('div.tabs', TABS.map(function (t) { return h('button.tab' + (tab === t[0] ? '.on' : ''), { 'data-tab': t[0], onclick: function () { SQ.go('parent', { tab: t[0] }, { replace: true }); } }, t[1]); }));
@@ -4428,6 +4735,7 @@
     if (tab === 'guide') guideTab(body, p.unit);
     else if (tab === 'player') playerTab(body);
     else if (tab === 'mastery') masteryTab(body);
+    else if (tab === 'look') lookTab(body);
     else if (tab === 'rewards') { if (SQ.sync && SQ.sync.isKid()) body.appendChild(h('p.hubline', SQ.sync.HUB_LINE + ' Approving a ticket with the PIN still works here.')); var m = h('div'); body.appendChild(m); var r = SQ.wallet.mountParent(m); if (!r) body.appendChild(h('p', 'The family rewards module is not loaded.')); mounts.push(r); }
     else if (tab === 'sync') syncTab(body, mounts);
     else if (tab === 'ai') aiTab(body);
@@ -4493,6 +4801,26 @@
     body.appendChild(h('div.row', [h('button.btn' + (L.realAI ? '.on' : ''), { disabled: !key, onclick: function () { L.realAI = !L.realAI; SQ.store.set(SQ.KEYS.local, L); SQ.refresh(); } }, L.realAI ? 'Real-AI mode: ON (tap to turn off)' : 'Real-AI mode: off')]));
     body.appendChild(h('p.small', 'Cap: ' + (SQ.realAI ? SQ.realAI.CAP : 20) + ' AI replies per day on this device, short replies only. The toy secret is a made-up word; nothing personal is sent.'));
   }
+  function lookTab(body) {
+    var S = SQ.P.settings, hub = SQ.sync && SQ.sync.look();
+    body.appendChild(h('div.menu', [
+      hub ? h('p.say.lookline', (S.look === 'grove' ? '✨ Look: Starlit Grove' : '🌲 Look: Hyrule') + ', set in the Family Hub.') :
+        h('button.btn.big', { 'data-key': 'look', onclick: function () { S.look = S.look === 'grove' ? 'hyrule' : 'grove'; SQ.save(); SQ.applyLook(); SQ.refresh(); } }, S.look === 'grove' ? '✨ Look: Starlit Grove (tap for Hyrule)' : '🌲 Look: Hyrule (tap for Starlit Grove)'),
+      h('button.btn.big', { onclick: function () { S.music = !S.music; SQ.save(); SQ.audio.bgm(S.music ? 'village' : null); SQ.refresh(); } }, S.music ? '🎵 Music: on' : '🎵 Music: off'),
+      h('button.btn.big', { onclick: function () { S.sfx = !S.sfx; SQ.save(); SQ.refresh(); } }, S.sfx ? '🔔 Sounds: on' : '🔔 Sounds: off'),
+      h('button.btn.big', { onclick: function () { S.read = S.read === false; SQ.save(); SQ.refresh(); } }, S.read === false ? '🔊 Read-aloud buttons: off' : '🔊 Read-aloud buttons: on'),
+      h('button.btn.big', { onclick: function () { SQ.showKeys(); } }, '⌨ Keyboard keys'),
+    ]));
+  }
+  /** backup: every securityQuest.* key on this device (both players) as one JSON file; restore writes them back */
+  SQ.backup = {
+    collect: function () { var keys = {}; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (k && k.indexOf('securityQuest.') === 0) keys[k] = localStorage.getItem(k); } } catch (e) {} return { app: 'security', kind: 'securityQuest-backup', v: 2, at: new Date(SQ.now()).toISOString(), keys: keys }; },
+    restore: function (obj) {
+      if (!obj || obj.kind !== 'securityQuest-backup' || !obj.keys || typeof obj.keys !== 'object') return 'not a Security Quest backup';
+      var n = 0; Object.keys(obj.keys).forEach(function (k) { if (k.indexOf('securityQuest.') === 0 && typeof obj.keys[k] === 'string') { try { localStorage.setItem(k, obj.keys[k]); n++; } catch (e) {} } });
+      return n;
+    },
+  };
   function dataTab(body) {
     var P = SQ.P, c = U.counts();
     body.appendChild(h('div.plist', [h('h3', 'Progress'), h('div.pitem', 'Nickname: ' + (P.nickname || '(none)')), h('div.pitem', 'Levels graduated: ' + c.graduated + ' · labs: ' + c.labs + ' · flags: ' + Object.keys(P.games.ctf.flags || {}).length), h('div.pitem', SQ.word('skulltulas') + ': ' + SQ.wallet.foundCount() + ' of 18')]));
@@ -4500,6 +4828,17 @@
       h('button.btn', { onclick: function () { var nn = window.prompt('New nickname (no real names):', P.nickname || ''); if (nn != null) { P.nickname = nn.slice(0, 16); SQ.save(); SQ.refresh(); } } }, 'Change nickname'),
       (SQ.sync && SQ.sync.pinIsSet()) ? h('span.hubline', 'The PIN is set in the Family Hub.') : h('button.btn', { onclick: function () { SQ.parent.setPin(null); P.settings.pin = null; SQ.save(); SQ.parent.askPin().then(function () { SQ.refresh(); }); } }, 'Change PIN'),
       h('button.btn', { onclick: function () { if (window.confirm('Erase Security Quest progress on this device? (The shared wallet stays.)')) { SQ.resetProgress(); SQ.save(); SQ.home(); } } }, 'Reset Security Quest progress'),
+    ]));
+    var file = h('input', { type: 'file', accept: '.json,application/json', 'aria-label': 'Backup file', style: { display: 'none' } });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      var rd = new FileReader(); rd.onload = function () { var obj = null; try { obj = JSON.parse(String(rd.result)); } catch (e) {} if (!obj || obj.kind !== 'securityQuest-backup') { SQ.toast('That file is not a Security Quest backup.'); return; } if (!window.confirm('Restore Security Quest progress from ' + (obj.at || 'this file') + '? It replaces the progress on this device.')) return; var n = SQ.backup.restore(obj); SQ.toast('Restored ' + n + ' items.'); setTimeout(function () { window.location.reload(); }, 600); };
+      rd.readAsText(f);
+    });
+    body.appendChild(h('div.plist', [h('h3', 'Backup'), h('p.small', 'Save his progress (and a grown-up run, if any) as a file, or bring it back on this or another device. The shared wallet and tokens are backed up by the Family Hub.')]));
+    body.appendChild(h('div.row', [
+      h('button.btn', { 'data-key': 'backup-save', onclick: function () { var blob = new Blob([JSON.stringify(SQ.backup.collect(), null, 1)], { type: 'application/json' }); var a = h('a', { href: URL.createObjectURL(blob), download: 'security-quest-backup-' + SQ.dayNow() + '.json' }); document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); } }, '💾 Save a backup file'),
+      h('button.btn', { 'data-key': 'backup-restore', onclick: function () { file.click(); } }, '📂 Restore from a file'), file,
     ]));
     body.appendChild(h('p.small', 'Privacy: progress stays in this browser (and in your family\'s own Family Sync if connected). No tracking, no ads, no accounts. Lab "attacks" only touch toy sites simulated inside the page. Stored keys: securityQuest.v1 (progress), securityQuest.local.v1 (this device only).'));
     body.appendChild(h('p.small', SQ.CREDIT + ' Version ' + SQ.version + '.'));
